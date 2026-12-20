@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  waitlist-app:
+    name: Waitlist App (Python 3.12 / uv)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/waitlist-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --all-groups
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Type check (mypy)
+        run: uv run mypy src tests
+
+      - name: Test (pytest)
+        run: uv run pytest -v
+
+  book-check:
+    name: Book Integrity, Diagrams & mdBook Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify book links, includes, and diagram mirrors
+        run: python scripts/verify_book.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Render Mermaid diagrams to SVG and PDF
+        run: |
+          mkdir -p diagrams/rendered
+          npm install --no-save @mermaid-js/mermaid-cli
+          for f in diagrams/*.mmd; do
+            base=$(basename "$f" .mmd)
+            npx mmdc -i "$f" -o "diagrams/rendered/${base}.svg"
+            npx mmdc -i "$f" -o "diagrams/rendered/${base}.pdf" --pdfFit
+          done
+
+      - name: Install mdBook
+        uses: peaceiris/actions-mdbook@v2
+        with:
+          mdbook-version: "0.4.43"
+
+      - name: Build HTML book
+        run: mdbook build ebook

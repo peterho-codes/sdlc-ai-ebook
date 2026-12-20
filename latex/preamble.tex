@@ -1,0 +1,19 @@
+% Minimal XeLaTeX preamble for pandoc PDF export (Step 0 spike)
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[british]{babel}
+
+% Preserve figure sizing cleanly on print pages
+\setkeys{Gin}{width=\linewidth,keepaspectratio}
+
+% Clean code block styling
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{246,248,250}
+
+% Avoid orphan headings
+\usepackage{needspace}
+\let\oldsection\section
+\renewcommand{\section}{\needspace{4\baselineskip}\oldsection}

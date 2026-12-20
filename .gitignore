@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local databases & env
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Book build artifacts
+ebook/book/
+diagrams/rendered/
+*.aux
+*.log
+*.out
+*.toc
+
+# OS / Editor
+.DS_Store
+Thumbs.db

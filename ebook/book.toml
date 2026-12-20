@@ -1,0 +1,19 @@
+[book]
+title = "From Blueprints to Agents — The SDLC You Know, and the One That's Here"
+authors = ["Adaptation based on Thomas Hastings and contributors (open-swe-book)"]
+language = "en-GB"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/OWNER/sldc-ai-ebook"
+no-section-label = false
+
+# Enable when mdbook-epub is installed (used in .github/workflows/release-book.yml):
+# [output.epub]
+# optional = true
