@@ -1,7 +1,5 @@
 # Summary
 
-[Build Spike (Ch 00)](ch00-spike.md)
-
 <!-- Part I — The Traditional SDLC
 - [1. Why Software Engineering](ch01-why-software-engineering.md)
 - [2. Process Models: Waterfall, V, Agile](ch02-process-models.md)
@@ -13,9 +11,9 @@
 - [8. Git, Delivery and Maintenance](ch08-git-delivery-maintenance.md)
 -->
 
-<!-- Part II — The Bridge
+# Part II — The Bridge
+
 - [9. Your Diagrams Are the Agent's Context](ch09-diagrams-as-agent-context.md)
--->
 
 <!-- Part III — The New SDLC
 - [10. From Vibe Coding to Agentic Engineering](ch10-vibe-to-agentic.md)
