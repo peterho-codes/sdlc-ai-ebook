@@ -1,0 +1,15 @@
+flowchart LR
+    ctx["Context & Rules<br/>(AGENTS.md, specs, .mmd, ADRs)"]
+    subgraph sandbox["Isolated Worktree / Sandbox (Least Agency)"]
+        gen["Generator Agent<br/>(Model + Tools + MCP)"]
+    end
+    gates["Deterministic Gates<br/>(ruff, mypy, pytest, check_drift.py)"]
+    eval_gate["Independent Evaluator<br/>& Human Security Review"]
+    merge["PR Merge & Release<br/>(Main Branch + CI)"]
+
+    ctx -->|"Scoped context"| gen
+    gen -->|"Proposed diff"| gates
+    gates -->|"Fail: exact stderr<br/>(bounded retries)"| gen
+    gates -->|"Pass"| eval_gate
+    eval_gate -->|"Reject: review note"| gen
+    eval_gate -->|"Approve"| merge

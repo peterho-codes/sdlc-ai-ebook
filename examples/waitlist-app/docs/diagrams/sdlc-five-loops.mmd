@@ -1,0 +1,9 @@
+flowchart LR
+    l1["Loop 1: Requirements & Spec<br/>(Ch 3: UCs, NFRs, MoSCoW)"]
+    l2["Loop 2: Design & Architecture<br/>(Ch 4-6: C4, UML .mmd, ADRs)"]
+    l3["Loop 3: Implementation & Review<br/>(Ch 6-8: Conductor / Orchestrator)"]
+    l4["Loop 4: Verification & Security<br/>(Ch 7: Contracts, AppSec, Evals)"]
+    l5["Loop 5: Delivery & Evolution<br/>(Ch 8: CI/CD, Vercel, Legacy Tests)"]
+
+    l1 --> l2 --> l3 --> l4 --> l5
+    l5 -.->|"Updated specs, ADRs,<br/>drift checks & telemetry"| l1

@@ -15,12 +15,12 @@
 
 - [9. Your Diagrams Are the Agent's Context](ch09-diagrams-as-agent-context.md)
 
-<!-- Part III — The New SDLC
+# Part III — The New SDLC
+
 - [10. From Vibe Coding to Agentic Engineering](ch10-vibe-to-agentic.md)
 - [11. The Harness and the Factory Model](ch11-harness-and-factory.md)
 - [12. The SDLC, Phase by Phase, with Agents](ch12-sdlc-with-agents.md)
 - [13. Economics, Measurement and Where to Start](ch13-economics-and-adoption.md)
--->
 
 <!-- Appendices
 - [A. The Running Example, Built Twice](appendix-a-running-example.md)
