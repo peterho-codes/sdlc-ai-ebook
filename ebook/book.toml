@@ -11,7 +11,7 @@ create-missing = false
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "navy"
-git-repository-url = "https://github.com/OWNER/sldc-ai-ebook"
+git-repository-url = "https://github.com/peterho-codes/sdlc-ai-ebook"
 no-section-label = false
 
 # Enable when mdbook-epub is installed (used in .github/workflows/release-book.yml):
