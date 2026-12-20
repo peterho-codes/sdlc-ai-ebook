@@ -1,0 +1,21 @@
+flowchart LR
+    organiser["Organiser"]
+    attendee["Attendee"]
+
+    subgraph platform["Event Sign-up &amp; Waitlist Platform"]
+        api["REST API Container<br/>(FastAPI / Vercel Python Function)"]
+        service["Application Service<br/>(WaitlistService + PromotionStrategy)"]
+        repo_adapter["Storage Adapter<br/>(Memory / SQLite / Postgres)"]
+        notify_adapter["Notification Adapter<br/>(Console / Spy / Future Webhook)"]
+    end
+
+    db[("Database<br/>(Postgres / SQLite)")]
+    ext_notify["External Channel<br/>(Email / Webhook)"]
+
+    organiser -->|"HTTPS + JSON"| api
+    attendee -->|"HTTPS + JSON"| api
+    api -->|"Calls use cases"| service
+    service -->|"EventRepository port"| repo_adapter
+    service -->|"NotificationObserver port"| notify_adapter
+    repo_adapter -->|"Parameterised SQL"| db
+    notify_adapter -->|"Outbound event"| ext_notify

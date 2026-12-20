@@ -1,0 +1,13 @@
+flowchart LR
+    organiser["Organiser<br/>(Person)"]
+    attendee["Attendee<br/>(Person)"]
+
+    system["Event Sign-up &amp; Waitlist Service<br/>(FastAPI on Vercel)"]
+
+    storage[("Managed Database<br/>(SQLite local / Postgres prod)")]
+    notifier["Notification Provider<br/>(Console / Email / Webhook)"]
+
+    organiser -->|"Creates, opens, cancels events<br/>(X-API-Key: organiser)"| system
+    attendee -->|"Registers, joins waitlist, cancels<br/>(X-API-Key: attendee, Idempotency-Key)"| system
+    system -->|"Reads &amp; writes events<br/>and registrations"| storage
+    system -->|"Emits confirmation, promotion<br/>and cancellation events"| notifier
