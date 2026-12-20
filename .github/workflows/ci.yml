@@ -56,6 +56,9 @@ jobs:
         with:
           mdbook-version: "0.4.43"
 
+      - name: Check code/diagram/AGENTS.md drift
+        run: python scripts/check_drift.py
+
       - name: Verify and build HTML edition
         env:
           MMDC_PUPPETEER_CONFIG: .github/puppeteer-config.json
