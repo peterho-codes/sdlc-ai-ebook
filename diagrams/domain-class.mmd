@@ -39,9 +39,35 @@ classDiagram
         +select_next(waitlisted: Sequence~Registration~) Registration?
     }
 
+    class VipPriorityPromotionStrategy {
+        +select_next(waitlisted: Sequence~Registration~) Registration?
+    }
+
     class NotificationObserver {
         <<protocol>>
         +notify(event: NotificationEvent) None
+    }
+
+    class NotificationAdapter {
+        <<protocol>>
+        +send(event: NotificationEvent) None
+    }
+
+    class AdapterNotificationObserver {
+        -NotificationAdapter adapter
+        +notify(event: NotificationEvent) None
+    }
+
+    class ConsoleNotificationAdapter {
+        +send(event: NotificationEvent) None
+    }
+
+    class WebhookNotificationAdapter {
+        -str url
+        -str secret
+        -float timeout_seconds
+        -bool allow_private_urls
+        +send(event: NotificationEvent) None
     }
 
     class WaitlistService {
@@ -57,6 +83,11 @@ classDiagram
 
     Event "1" o-- "*" Registration : tracks
     PromotionStrategy <|.. FifoPromotionStrategy
+    PromotionStrategy <|.. VipPriorityPromotionStrategy
+    NotificationObserver <|.. AdapterNotificationObserver
+    AdapterNotificationObserver --> NotificationAdapter : delegates to
+    NotificationAdapter <|.. ConsoleNotificationAdapter
+    NotificationAdapter <|.. WebhookNotificationAdapter
     WaitlistService --> EventRepository : persists via
     WaitlistService --> PromotionStrategy : selects next via
     WaitlistService --> NotificationObserver : notifies

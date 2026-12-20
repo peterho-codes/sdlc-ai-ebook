@@ -4,9 +4,9 @@ flowchart LR
 
     subgraph platform["Event Sign-up &amp; Waitlist Platform"]
         api["REST API Container<br/>(FastAPI / Vercel Python Function)"]
-        service["Application Service<br/>(WaitlistService + PromotionStrategy)"]
+        service["Application Service<br/>(WaitlistService + FIFO / VIP Strategy)"]
         repo_adapter["Storage Adapter<br/>(Memory / SQLite / Postgres)"]
-        notify_adapter["Notification Adapter<br/>(Console / Spy / Future Webhook)"]
+        notify_adapter["Notification Adapter<br/>(Console / Spy / Signed Webhook)"]
     end
 
     db[("Database<br/>(Postgres / SQLite)")]
@@ -18,4 +18,4 @@ flowchart LR
     service -->|"EventRepository port"| repo_adapter
     service -->|"NotificationObserver port"| notify_adapter
     repo_adapter -->|"Parameterised SQL"| db
-    notify_adapter -->|"Outbound event"| ext_notify
+    notify_adapter -->|"HTTPS + HMAC-SHA256"| ext_notify
