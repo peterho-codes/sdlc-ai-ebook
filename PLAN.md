@@ -105,7 +105,7 @@ Ch 4 estimation (apart from MoSCoW), Ch 11 security (split into Ch 7's 2-page Ap
 
 ## Licensing and compliance checklist
 
-- [ ] Start **employer outside-work and publication rules** clearance in **Step 0** (do not wait until release), especially for a paid edition.
+- [x] Start **employer outside-work and publication rules** clearance in **Step 0** (do not wait until release), especially for a paid edition. *(Sorted.)*
 - [ ] Release the whole ebook (prose, figures, diagrams, and adapted templates such as 5.3.1) under **CC BY-SA 4.0**. Selling is allowed; buyers can legally re-share.
 - [ ] **No DRM / TPM (CC BY-SA 4.0 §2(a)(4)):** Disable DRM on all EPUB/PDF storefronts (Leanpub, Gumroad, KDP) and avoid exclusivity clauses (e.g., KDP Select) that conflict with open CC BY-SA distribution.
 - [ ] **Attribution & non-endorsement (CC BY-SA 4.0 §3(a)):** Credit page must include title, author (Thomas Hastings and contributors), original copyright notice, link to https://www.swebook.org and pinned commit `a16935d`, CC BY-SA 4.0 licence URI, non-endorsement disclaimer, and a statement that the text was condensed and adapted with new chapters added. Maintain a chapter-level adaptation/provenance table in `NOTICE.md`.

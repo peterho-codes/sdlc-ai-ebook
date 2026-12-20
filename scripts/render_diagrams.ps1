@@ -20,7 +20,7 @@ foreach ($file in $files) {
 
     Write-Host "Rendering $($file.Name) -> SVG & PDF"
     npx -y @mermaid-js/mermaid-cli -i $file.FullName -o $svgOut
-    npx -y @mermaid-js/mermaid-cli -i $file.FullName -o $pdfOut -f
+    npx -y @mermaid-js/mermaid-cli -i $file.FullName -o $pdfOut
 }
 
 Write-Host "Rendered $($files.Count) diagram(s) to $OutDir"

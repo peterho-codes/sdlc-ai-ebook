@@ -35,7 +35,7 @@ jobs:
         run: uv run pytest -v
 
   book-check:
-    name: Book Integrity, Diagrams & mdBook Build
+    name: Book Integrity, Diagrams & HTML Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,27 +44,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify book links, includes, and diagram mirrors
-        run: python scripts/verify_book.py
-
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Render Mermaid diagrams to SVG and PDF
-        run: |
-          mkdir -p diagrams/rendered
-          npm install --no-save @mermaid-js/mermaid-cli
-          for f in diagrams/*.mmd; do
-            base=$(basename "$f" .mmd)
-            npx mmdc -i "$f" -o "diagrams/rendered/${base}.svg"
-            npx mmdc -i "$f" -o "diagrams/rendered/${base}.pdf" --pdfFit
-          done
+      - name: Install Mermaid CLI
+        run: npm install --global @mermaid-js/mermaid-cli
 
       - name: Install mdBook
         uses: peaceiris/actions-mdbook@v2
         with:
           mdbook-version: "0.4.43"
 
-      - name: Build HTML book
-        run: mdbook build ebook
+      - name: Verify and build HTML edition
+        run: python scripts/build_book.py --formats html

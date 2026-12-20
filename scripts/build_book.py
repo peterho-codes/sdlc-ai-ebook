@@ -1,0 +1,246 @@
+"""Build HTML, DRM-free EPUB, and DRM-free PDF editions from one source tree.
+
+Works identically on Windows (using .tools/) and Linux CI (using PATH tools).
+
+Usage:
+    python scripts/build_book.py
+    python scripts/build_book.py --formats html
+    python scripts/build_book.py --formats html,epub,pdf
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import verify_book  # noqa: E402
+
+EBOOK_DIR = ROOT / "ebook"
+EBOOK_SRC = EBOOK_DIR / "src"
+EBOOK_BUILD = EBOOK_DIR / "book"
+DIAGRAMS_DIR = ROOT / "diagrams"
+DIAGRAMS_RENDERED = DIAGRAMS_DIR / "rendered"
+SRC_DIAGRAMS_ASSETS = EBOOK_SRC / "assets" / "diagrams"
+LATEX_PREAMBLE = ROOT / "latex" / "preamble.tex"
+SUMMARY_PATH = EBOOK_SRC / "SUMMARY.md"
+
+TOOLS_BIN = ROOT / ".tools" / "bin"
+TOOLS_MMDC = ROOT / ".tools" / "mermaid" / "node_modules" / ".bin"
+
+SVG_ASSET_RE = re.compile(r"assets/diagrams/([A-Za-z0-9_.-]+)\.svg")
+
+
+def resolve_tool(name: str, local_candidates: list[Path]) -> str | None:
+    """Prefer project-local .tools/ binaries, then fall back to PATH."""
+    for candidate in local_candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return shutil.which(name)
+
+
+def require_tool(name: str, local_candidates: list[Path]) -> str:
+    resolved = resolve_tool(name, local_candidates)
+    if resolved is None:
+        raise RuntimeError(
+            f"Required tool '{name}' not found. "
+            "Run scripts/setup_local_tools.ps1 (Windows) or install it on PATH."
+        )
+    return resolved
+
+
+def run_cmd(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, cwd=str(cwd or ROOT), env=env, check=True)
+
+
+def render_diagrams(need_svg: bool, need_pdf: bool) -> list[str]:
+    mmd_files = sorted(DIAGRAMS_DIR.glob("*.mmd"))
+    if not mmd_files:
+        return []
+
+    mmdc = require_tool(
+        "mmdc",
+        [TOOLS_MMDC / "mmdc.cmd", TOOLS_MMDC / "mmdc"],
+    )
+
+    DIAGRAMS_RENDERED.mkdir(parents=True, exist_ok=True)
+    SRC_DIAGRAMS_ASSETS.mkdir(parents=True, exist_ok=True)
+
+    rendered_names: list[str] = []
+    for mmd in mmd_files:
+        base = mmd.stem
+        rendered_names.append(base)
+        if need_svg:
+            svg_out = DIAGRAMS_RENDERED / f"{base}.svg"
+            run_cmd([mmdc, "-i", str(mmd), "-o", str(svg_out)])
+            shutil.copy2(svg_out, SRC_DIAGRAMS_ASSETS / f"{base}.svg")
+        if need_pdf:
+            pdf_out = DIAGRAMS_RENDERED / f"{base}.pdf"
+            run_cmd([mmdc, "-i", str(mmd), "-o", str(pdf_out)])
+            shutil.copy2(pdf_out, SRC_DIAGRAMS_ASSETS / f"{base}.pdf")
+    return rendered_names
+
+
+def active_chapters() -> list[Path]:
+    content = verify_book.strip_html_comments(SUMMARY_PATH.read_text(encoding="utf-8"))
+    rel_links = verify_book.SUMMARY_LINK_RE.findall(content)
+    return [EBOOK_SRC / rel for rel in rel_links]
+
+
+def expand_includes(md_path: Path) -> str:
+    text = md_path.read_text(encoding="utf-8")
+
+    def _replace(match: re.Match[str]) -> str:
+        rel_path, anchor = match.group(1), match.group(2)
+        target = (md_path.parent / rel_path).resolve()
+        if not anchor:
+            return target.read_text(encoding="utf-8").rstrip("\n")
+        found_start, found_end, lines = verify_book.extract_anchor_lines(target, anchor)
+        if not (found_start and found_end):
+            raise RuntimeError(
+                f"Anchor '{anchor}' missing or unclosed in {rel_path} (from {md_path})"
+            )
+        return "\n".join(lines).rstrip("\n")
+
+    return verify_book.INCLUDE_RE.sub(_replace, text)
+
+
+def write_pandoc_sources(chapters: list[Path], out_dir: Path, pdf_diagrams: bool) -> list[Path]:
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    outputs: list[Path] = []
+    for chapter in chapters:
+        expanded = expand_includes(chapter)
+        if pdf_diagrams:
+            expanded = SVG_ASSET_RE.sub(r"assets/diagrams/\1.pdf", expanded)
+        dest = out_dir / chapter.name
+        dest.write_text(expanded, encoding="utf-8")
+        outputs.append(dest)
+    return outputs
+
+
+def build_html() -> None:
+    mdbook = require_tool("mdbook", [TOOLS_BIN / "mdbook.exe", TOOLS_BIN / "mdbook"])
+    run_cmd([mdbook, "build", str(EBOOK_DIR)])
+
+
+def build_epub(chapters: list[Path]) -> Path:
+    pandoc = require_tool("pandoc", [TOOLS_BIN / "pandoc.exe", TOOLS_BIN / "pandoc"])
+    sources = write_pandoc_sources(chapters, EBOOK_BUILD / "_pandoc_epub", pdf_diagrams=False)
+    out_file = EBOOK_BUILD / "from-blueprints-to-agents.epub"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    run_cmd(
+        [
+            pandoc,
+            *[str(s) for s in sources],
+            f"--resource-path={EBOOK_SRC}",
+            "--metadata",
+            "title=From Blueprints to Agents",
+            "--metadata",
+            "lang=en-GB",
+            "--toc",
+            "-o",
+            str(out_file),
+        ]
+    )
+    return out_file
+
+
+def build_pdf(chapters: list[Path]) -> Path:
+    pandoc = require_tool("pandoc", [TOOLS_BIN / "pandoc.exe", TOOLS_BIN / "pandoc"])
+    engine = resolve_tool(
+        "tectonic", [TOOLS_BIN / "tectonic.exe", TOOLS_BIN / "tectonic"]
+    ) or resolve_tool("xelatex", [TOOLS_BIN / "xelatex.exe", TOOLS_BIN / "xelatex"])
+    if engine is None:
+        raise RuntimeError(
+            "Neither 'tectonic' nor 'xelatex' found. "
+            "Run scripts/setup_local_tools.ps1 or install texlive-xetex."
+        )
+
+    sources = write_pandoc_sources(chapters, EBOOK_BUILD / "_pandoc_pdf", pdf_diagrams=True)
+    out_file = EBOOK_BUILD / "from-blueprints-to-agents.pdf"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    common_pandoc_args = [
+        pandoc,
+        *[str(s) for s in sources],
+        f"--resource-path={EBOOK_SRC}",
+        f"--include-in-header={LATEX_PREAMBLE}",
+        "--metadata",
+        "title=From Blueprints to Agents",
+        "--metadata",
+        "lang=en-GB",
+        "--toc",
+    ]
+    if Path(engine).name.lower().startswith("tectonic"):
+        # Two-step pandoc -> .tex -> tectonic avoids a Windows stdin pipe quirk
+        # between Pandoc 3.6 and Tectonic 0.17.
+        tex_file = EBOOK_BUILD / "from-blueprints-to-agents.tex"
+        cache_dir = ROOT / ".tools" / "tectonic-cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        env = os.environ.copy()
+        env["TECTONIC_CACHE_DIR"] = str(cache_dir)
+        run_cmd([*common_pandoc_args, "--standalone", "-o", str(tex_file)])
+        run_cmd([engine, "--outdir", str(EBOOK_BUILD), str(tex_file)], env=env)
+    else:
+        run_cmd([*common_pandoc_args, f"--pdf-engine={engine}", "-o", str(out_file)])
+    return out_file
+
+
+def parse_formats(raw: str) -> set[str]:
+    allowed = {"html", "epub", "pdf"}
+    selected = {part.strip().lower() for part in raw.split(",") if part.strip()}
+    unknown = selected - allowed
+    if unknown:
+        raise SystemExit(f"Unsupported format(s): {sorted(unknown)}. Expected {sorted(allowed)}.")
+    if not selected:
+        raise SystemExit("At least one format must be selected.")
+    return selected
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build ebook formats locally or in CI.")
+    parser.add_argument(
+        "--formats",
+        default="html,epub,pdf",
+        help="Comma-separated formats to build: html, epub, pdf (default: html,epub,pdf)",
+    )
+    args = parser.parse_args()
+    formats = parse_formats(args.formats)
+
+    print("Step 1/3: Verifying book links, includes, and diagram mirrors...")
+    if verify_book.main() != 0:
+        return 1
+
+    print("Step 2/3: Rendering Mermaid diagrams...")
+    need_svg = bool(formats & {"html", "epub"})
+    need_pdf = "pdf" in formats
+    rendered = render_diagrams(need_svg=need_svg, need_pdf=need_pdf)
+    print(f"Rendered {len(rendered)} Mermaid diagram(s): {', '.join(rendered)}")
+
+    print("Step 3/3: Building requested edition(s)...")
+    chapters = active_chapters()
+    if "html" in formats:
+        build_html()
+    if "epub" in formats:
+        epub_path = build_epub(chapters)
+        print(f"Built EPUB: {epub_path} ({epub_path.stat().st_size} bytes)")
+    if "pdf" in formats:
+        pdf_path = build_pdf(chapters)
+        print(f"Built PDF:  {pdf_path} ({pdf_path.stat().st_size} bytes)")
+
+    print("All requested formats built successfully.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

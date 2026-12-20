@@ -1,10 +1,6 @@
-% Minimal XeLaTeX preamble for pandoc PDF export (Step 0 spike)
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage[british]{babel}
+% Minimal XeLaTeX/Tectonic preamble for pandoc PDF export.
+% Note: Pandoc already loads graphicx, booktabs, longtable, xcolor, microtype,
+% and babel (via --metadata lang=en-GB).
 
 % Preserve figure sizing cleanly on print pages
 \setkeys{Gin}{width=\linewidth,keepaspectratio}

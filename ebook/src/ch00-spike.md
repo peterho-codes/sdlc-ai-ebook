@@ -6,7 +6,7 @@ This temporary smoke-test chapter validates the end-to-end publishing pipeline: 
 
 The single-source diagram lives in `diagrams/context.mmd` (mirrored identically in `examples/waitlist-app/docs/diagrams/context.mmd`). In HTML and EPUB builds it is rendered via `mmdc` to SVG; in LaTeX PDF builds it maps to vector PDF.
 
-![System Context](../../diagrams/rendered/context.svg)
+![System Context](assets/diagrams/context.svg)
 
 ## Live Python include
 

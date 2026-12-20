@@ -24,7 +24,9 @@ build/
 
 # Book build artifacts
 ebook/book/
+ebook/src/assets/
 diagrams/rendered/
+.tools/
 *.aux
 *.log
 *.out

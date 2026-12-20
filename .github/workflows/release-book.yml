@@ -17,60 +17,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify book links, includes, and diagram mirrors
-        run: python scripts/verify_book.py
-
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Pre-render Mermaid diagrams (SVG & vector PDF)
-        run: |
-          mkdir -p diagrams/rendered
-          npm install --no-save @mermaid-js/mermaid-cli
-          for f in diagrams/*.mmd; do
-            base=$(basename "$f" .mmd)
-            npx mmdc -i "$f" -o "diagrams/rendered/${base}.svg"
-            npx mmdc -i "$f" -o "diagrams/rendered/${base}.pdf" --pdfFit
-          done
+      - name: Install Mermaid CLI
+        run: npm install --global @mermaid-js/mermaid-cli
 
       - name: Install mdBook
         uses: peaceiris/actions-mdbook@v2
         with:
           mdbook-version: "0.4.43"
 
-      - name: Install mdbook-epub
-        run: cargo install mdbook-epub --locked
-
-      - name: Build HTML edition
-        run: mdbook build ebook
-
-      - name: Build EPUB edition (DRM-free)
-        run: |
-          printf '\n[output.epub]\noptional = false\n' >> ebook/book.toml
-          mdbook build ebook
-
       - name: Install pandoc & XeLaTeX
         run: |
           sudo apt-get update
           sudo apt-get install -y pandoc texlive-xetex texlive-lang-english texlive-latex-extra
 
-      - name: Build PDF edition (DRM-free)
-        run: |
-          mkdir -p ebook/book/pdf
-          pandoc ebook/src/ch*.md \
-            --pdf-engine=xelatex \
-            --include-in-header=latex/preamble.tex \
-            --metadata title="From Blueprints to Agents" \
-            --metadata lang=en-GB \
-            --toc \
-            -o ebook/book/pdf/from-blueprints-to-agents.pdf
+      - name: Build DRM-free HTML, EPUB, and PDF editions
+        run: python scripts/build_book.py --formats html,epub,pdf
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ebook-editions
           path: |
-            ebook/book/html/
-            ebook/book/epub/
-            ebook/book/pdf/
+            ebook/book/index.html
+            ebook/book/assets/
+            ebook/book/from-blueprints-to-agents.epub
+            ebook/book/from-blueprints-to-agents.pdf
