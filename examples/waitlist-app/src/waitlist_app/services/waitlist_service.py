@@ -5,8 +5,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from uuid import uuid4
 
-from waitlist_app.domain.exceptions import DuplicateRegistrationError, NotFoundError
-from waitlist_app.domain.exceptions import InvalidStateTransitionError
+from waitlist_app.domain.exceptions import (
+    DuplicateRegistrationError,
+    InvalidStateTransitionError,
+    NotFoundError,
+)
 from waitlist_app.domain.models import (
     AttendeeTier,
     Event,
