@@ -74,17 +74,20 @@ def render_diagrams(need_svg: bool, need_pdf: bool) -> list[str]:
     DIAGRAMS_RENDERED.mkdir(parents=True, exist_ok=True)
     SRC_DIAGRAMS_ASSETS.mkdir(parents=True, exist_ok=True)
 
+    puppeteer_cfg = os.getenv("MMDC_PUPPETEER_CONFIG")
+    extra_args = ["-p", puppeteer_cfg] if puppeteer_cfg else []
+
     rendered_names: list[str] = []
     for mmd in mmd_files:
         base = mmd.stem
         rendered_names.append(base)
         if need_svg:
             svg_out = DIAGRAMS_RENDERED / f"{base}.svg"
-            run_cmd([mmdc, "-i", str(mmd), "-o", str(svg_out)])
+            run_cmd([mmdc, *extra_args, "-i", str(mmd), "-o", str(svg_out)])
             shutil.copy2(svg_out, SRC_DIAGRAMS_ASSETS / f"{base}.svg")
         if need_pdf:
             pdf_out = DIAGRAMS_RENDERED / f"{base}.pdf"
-            run_cmd([mmdc, "-i", str(mmd), "-o", str(pdf_out)])
+            run_cmd([mmdc, *extra_args, "-i", str(mmd), "-o", str(pdf_out)])
             shutil.copy2(pdf_out, SRC_DIAGRAMS_ASSETS / f"{base}.pdf")
     return rendered_names
 

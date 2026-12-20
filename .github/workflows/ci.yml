@@ -57,4 +57,6 @@ jobs:
           mdbook-version: "0.4.43"
 
       - name: Verify and build HTML edition
+        env:
+          MMDC_PUPPETEER_CONFIG: .github/puppeteer-config.json
         run: python scripts/build_book.py --formats html

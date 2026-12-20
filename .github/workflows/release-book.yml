@@ -35,6 +35,8 @@ jobs:
           sudo apt-get install -y pandoc texlive-xetex texlive-lang-english texlive-latex-extra
 
       - name: Build DRM-free HTML, EPUB, and PDF editions
+        env:
+          MMDC_PUPPETEER_CONFIG: .github/puppeteer-config.json
         run: python scripts/build_book.py --formats html,epub,pdf
 
       - name: Upload release artifacts
