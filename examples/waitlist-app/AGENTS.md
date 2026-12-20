@@ -25,7 +25,7 @@ This service manages fixed-capacity events, seat registrations, overflow waitlis
 4. **Single composition root:** wire all adapters and strategies in `src/waitlist_app/factory.py`.
 5. **Preserve public API compatibility:** never weaken, delete, or rewrite `tests/test_characterisation.py` to make a feature pass.
 6. **Zero unapproved runtime dependencies:** prefer the Python 3.12 standard library for new adapters.
-7. **Security baseline:** validate all external URLs against SSRF before connecting (ADR-0003), use `hmac.compare_digest` for key checks, parameterise all SQL queries, and never log secrets or API keys.
+7. **Security baseline:** validate all external URLs against SSRF before connecting and disable automatic HTTP redirects on outbound requests (ADR-0003), use `hmac.compare_digest` for key checks, parameterise all SQL queries, and never log secrets or API keys.
 8. **Keep docs in sync:** when changing state enums, `Protocol` methods, or container components, update the matching `.mmd` files in both `docs/diagrams/` and `../../diagrams/` in the same commit.
 <!-- ANCHOR_END: agents_invariants -->
 
