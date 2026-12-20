@@ -1,0 +1,39 @@
+sequenceDiagram
+    actor A1 as Attendee 1
+    actor A2 as Attendee 2
+    participant API as FastAPI Route
+    participant SVC as WaitlistService
+    participant REPO as EventRepository
+    participant STRAT as PromotionStrategy
+    participant OBS as NotificationObserver
+
+    A1->>API: POST /events/{id}/registrations (Idempotency-Key: k1)
+    API->>SVC: register(event_id, name, email, idempotency_key=k1)
+    SVC->>REPO: get_registration_by_idempotency_key(event_id, k1)
+    REPO-->>SVC: None
+    SVC->>REPO: count_active_seats(event_id)
+    REPO-->>SVC: capacity - 1 (last seat)
+    SVC->>REPO: save_registration(CONFIRMED)
+    SVC->>REPO: save_event(FULL)
+    SVC->>OBS: notify(REGISTRATION_CONFIRMED)
+    API-->>A1: 201 Created (CONFIRMED)
+
+    A2->>API: POST /events/{id}/registrations (Idempotency-Key: k2)
+    API->>SVC: register(event_id, name, email, idempotency_key=k2)
+    SVC->>REPO: count_active_seats(event_id)
+    REPO-->>SVC: capacity (full)
+    SVC->>REPO: save_registration(WAITLISTED)
+    SVC->>OBS: notify(REGISTRATION_WAITLISTED)
+    API-->>A2: 201 Created (WAITLISTED)
+
+    A1->>API: DELETE /events/{id}/registrations/{r1}
+    API->>SVC: cancel_registration(event_id, r1)
+    SVC->>REPO: save_registration(r1 -> CANCELLED)
+    SVC->>REPO: list_waitlisted_registrations(event_id)
+    REPO-->>SVC: [A2]
+    SVC->>STRAT: select_next([A2])
+    STRAT-->>SVC: A2
+    SVC->>REPO: save_registration(A2 -> PROMOTED)
+    SVC->>OBS: notify(REGISTRATION_PROMOTED, A2)
+    SVC->>OBS: notify(REGISTRATION_CANCELLED, A1)
+    API-->>A1: 200 OK (CANCELLED)

@@ -1,0 +1,62 @@
+classDiagram
+    class Event {
+        +str id
+        +str title
+        +int capacity
+        +EventStatus status
+        +datetime created_at
+    }
+
+    class Registration {
+        +str id
+        +str event_id
+        +str attendee_name
+        +str email
+        +AttendeeTier tier
+        +RegistrationStatus status
+        +str? idempotency_key
+        +datetime created_at
+    }
+
+    class EventRepository {
+        <<protocol>>
+        +save_event(event: Event) Event
+        +get_event(event_id: str) Event?
+        +save_registration(reg: Registration) Registration
+        +get_registration(event_id: str, reg_id: str) Registration?
+        +get_registration_by_idempotency_key(event_id: str, key: str) Registration?
+        +get_active_registration_by_email(event_id: str, email: str) Registration?
+        +count_active_seats(event_id: str) int
+        +list_waitlisted_registrations(event_id: str) list~Registration~
+    }
+
+    class PromotionStrategy {
+        <<protocol>>
+        +select_next(waitlisted: Sequence~Registration~) Registration?
+    }
+
+    class FifoPromotionStrategy {
+        +select_next(waitlisted: Sequence~Registration~) Registration?
+    }
+
+    class NotificationObserver {
+        <<protocol>>
+        +notify(event: NotificationEvent) None
+    }
+
+    class WaitlistService {
+        -EventRepository repo
+        -PromotionStrategy strategy
+        -list~NotificationObserver~ observers
+        +create_event(title: str, capacity: int) Event
+        +open_event(event_id: str) Event
+        +cancel_event(event_id: str) Event
+        +register(...) tuple~Registration, bool~
+        +cancel_registration(event_id: str, reg_id: str) Registration
+    }
+
+    Event "1" o-- "*" Registration : tracks
+    PromotionStrategy <|.. FifoPromotionStrategy
+    WaitlistService --> EventRepository : persists via
+    WaitlistService --> PromotionStrategy : selects next via
+    WaitlistService --> NotificationObserver : notifies

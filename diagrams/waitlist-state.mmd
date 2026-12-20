@@ -1,0 +1,21 @@
+stateDiagram-v2
+    state "Event Lifecycle" as EventLifecycle {
+        [*] --> DRAFT
+        DRAFT --> OPEN: open_event()
+        DRAFT --> CANCELLED: cancel_event()
+        OPEN --> FULL: final seat confirmed
+        FULL --> OPEN: seat cancelled (empty waitlist)
+        OPEN --> CANCELLED: cancel_event()
+        FULL --> CANCELLED: cancel_event()
+        CANCELLED --> [*]
+    }
+
+    state "Registration Lifecycle" as RegistrationLifecycle {
+        [*] --> CONFIRMED: seat available
+        [*] --> WAITLISTED: event FULL
+        WAITLISTED --> PROMOTED: promote_next()
+        CONFIRMED --> CANCELLED: cancel_registration()
+        WAITLISTED --> CANCELLED: cancel_registration()
+        PROMOTED --> CANCELLED: cancel_registration()
+        CANCELLED --> [*]
+    }
