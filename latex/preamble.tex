@@ -16,6 +16,13 @@
   footskip=26pt
 ]{geometry}
 
+% Allow clean line breaks in long URLs and wrap code blocks cleanly inside cards
+\usepackage{xurl}
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={}}
+\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={}}
+
 % -----------------------------------------------------------------------------
 % 2. Brand palette matching ebook/cover.png
 % -----------------------------------------------------------------------------
@@ -102,7 +109,7 @@
 \titlespacing*{\chapter}{0pt}{-12pt}{18pt}
 
 \titleformat{\section}[block]
-  {\needspace{8\baselineskip}\normalfont\fontsize{13.5}{17}\selectfont\bfseries\color{brandnavy}}
+  {\needspace{10\baselineskip}\normalfont\fontsize{13.5}{17}\selectfont\bfseries\color{brandnavy}}
   {}
   {0pt}
   {}

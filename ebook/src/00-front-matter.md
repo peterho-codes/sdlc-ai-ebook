@@ -4,9 +4,9 @@
 
 ![From Blueprints to Agents cover](assets/cover.png)
 
-**Author / Edition:** Adapted from `open-swe-book` *(Release `v1.0.0`)*
-**Companion Repository:** https://github.com/peterho-codes/sdlc-ai-ebook *(see `examples/waitlist-app/`)*
-**Live Companion Demo:** https://sdlc-waitlist-app.vercel.app
+- **Author / Edition:** Adapted from `open-swe-book` *(First Edition — `v1.0.2`)*
+- **Companion Repository:** https://github.com/peterho-codes/sdlc-ai-ebook *(see `examples/waitlist-app/`)*
+- **Live Companion Demo:** https://sdlc-waitlist-app.vercel.app
 
 ---
 

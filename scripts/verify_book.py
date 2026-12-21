@@ -20,6 +20,8 @@ SUMMARY_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+\.md)\)")
 INCLUDE_RE = re.compile(r"\{\{#include\s+([^}:\s]+)(?::([A-Za-z0-9_.-]+))?\s*\}\}")
 ANCHOR_START_RE = re.compile(r"ANCHOR:\s*([A-Za-z0-9_.-]+)")
 ANCHOR_END_RE = re.compile(r"ANCHOR_END:\s*([A-Za-z0-9_.-]+)")
+LIST_ITEM_RE = re.compile(r"^(?:[-*+]|\d+\.)\s+\S")
+NON_PROSE_PREV_RE = re.compile(r"^(?:\s*[-*+]|\s*\d+\.|>|\s+|\||<!--)")
 
 
 def strip_html_comments(text: str) -> str:
@@ -124,11 +126,30 @@ def check_diagram_mirrors(errors: list[str]) -> int:
     return len(mmd_files)
 
 
+def check_list_spacing(errors: list[str]) -> None:
+    """Require a blank line before Markdown lists so Pandoc never flattens them."""
+    for md_file in sorted(EBOOK_SRC.glob("*.md")):
+        lines = md_file.read_text(encoding="utf-8").splitlines()
+        in_fence = False
+        for idx, line in enumerate(lines, start=1):
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence or idx == 1:
+                continue
+            prev = lines[idx - 2]
+            if LIST_ITEM_RE.match(line) and prev.strip() and not NON_PROSE_PREV_RE.match(prev):
+                errors.append(
+                    f"{md_file.relative_to(ROOT)}:{idx}: missing blank line before list item"
+                )
+
+
 def main() -> int:
     errors: list[str] = []
     summary_count = check_summary_links(errors)
     include_count = check_includes(errors)
     diagram_count = check_diagram_mirrors(errors)
+    check_list_spacing(errors)
 
     print(
         f"Checked {summary_count} SUMMARY link(s), "

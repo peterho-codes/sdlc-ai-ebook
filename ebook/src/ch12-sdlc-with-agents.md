@@ -270,6 +270,7 @@ uv run --directory examples/waitlist-app pytest -q
 ```
 
 Two operational habits keep that membrane effective:
+
 - **Pin identical versions locally and in CI.** Using `uv.lock` and a pinned `.python-version` ensures an agent passing tests on Python 3.12 locally cannot silently ship syntax or stdlib behaviour that breaks on a different runtime in CI or production.
 - **Keep CI fast enough that nobody bypasses it.** Sub-second AST drift checks, fast `ruff`/`mypy` passes, and offline injected transports (`pytest` ran all **90 tests in 2.28 s**!) remove the excuse to skip checks during small urgent fixes.
 

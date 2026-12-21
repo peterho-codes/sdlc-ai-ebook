@@ -52,6 +52,7 @@ Look at how the actors, boundaries, and persistence constraints in `docs/diagram
 ```
 
 Notice what that block eliminates immediately:
+
 - The agent knows there are exactly two inbound roles (`organiser` and `attendee`) and sees which API-key environment variable governs each.
 - It learns that production runs on Vercel Python serverless functions with an ephemeral filesystem, preventing it from "helpfully" saving webhook logs or SQLite files to `/tmp` or the working directory.
 - It sees an explicit **out-of-scope** boundary, stopping speculative refactors into payments, SSO, or unrelated ebook chapters.
@@ -166,6 +167,7 @@ Look closely at the sort key:
 `(0 if reg.tier == AttendeeTier.VIP else 1, reg.seq if reg.seq is not None else float("inf"), reg.created_at, reg.id)`.
 
 Every requirement of UC-5 is auditable at a glance:
+
 - `VIP` registrations always sort ahead of `STANDARD` registrations (`0 < 1`).
 - Ties within the same tier preserve deterministic FIFO insertion order via monotonic `seq`.
 - Fallback to `created_at` and `id` guarantees total ordering even in unit tests constructed without database sequences.
@@ -215,6 +217,7 @@ Rather than writing "promote VIPs first", UC-5 specifies the exact tie-breaker o
 
 ### 2. NFRs as first-class security and reliability constraints
 If you omit NFRs from a spec, coding agents optimise for the happy path. That is why naive webhook implementations routinely ship with three classic defects:
+
 - **No SSRF protection:** accepting `http://169.254.169.254/` or resolving internal RFC 1918 addresses.
 - **No integrity signature:** sending unsigned JSON bodies that any attacker can spoof.
 - **Fragile failure coupling:** letting a 502 error or timeout from a marketing webhook raise an unhandled exception and fail an attendee's valid seat registration.
@@ -250,6 +253,7 @@ Good engineering books show real builds, warts included — not sanitised demos 
 
 ### Setup and constraints
 A fresh, isolated coding subagent (`Waitlist Feature Agent`) was started with zero pre-written implementation code and told to read only:
+
 - `examples/waitlist-app/AGENTS.md`
 - `examples/waitlist-app/docs/specs/vip-priority-and-webhooks.md`
 - `examples/waitlist-app/docs/adr/0003-webhook-delivery-and-ssrf-boundaries.md`
@@ -271,6 +275,7 @@ A fresh, isolated coding subagent (`Waitlist Feature Agent`) was started with ze
 
 ### What the Part I artefacts got right immediately
 Because `AGENTS.md`, the ADR, and the diagrams constrained the design tightly, the agent delivered several subtle details correctly on its very first pass:
+
 - It honoured every seam — `WaitlistService` and all FastAPI routes stayed completely untouched.
 - It added zero runtime dependencies, keeping Vercel cold starts lean.
 - It explicitly rejected **IPv4-mapped IPv6 addresses** (such as `::ffff:127.0.0.1`), mixed DNS answers containing both a public and a private IP, and `*.localhost` hostnames.
@@ -320,12 +325,14 @@ The same script also verifies that every backticked `docs/...` path inside `AGEN
 
 ### 2. Pull request definition of done
 Pair automated checks with a three-line review habit for every PR:
+
 - Did this change alter a state transition, port method, environment variable, or external boundary? Update the `.mmd` file or ADR in **the same commit**, never in a "docs later" ticket.
 - Did an agent misunderstand a subtle rule during implementation? Promote that rule into `AGENTS.md`, a spec NFR, or a contract test — *not* just a one-off chat message.
 - Keep `AGENTS.md` under a hard **size budget** (roughly 150 lines). Whenever you add a rule, ask whether a linter (`ruff`), type check (`mypy`), or test can enforce it instead; deterministic checks beat prose instructions every time.
 
 ### 3. Separating timeless specs from disposable logs
 Not every markdown file deserves eternal maintenance. Keep a crisp boundary:
+
 - **Living documents** (`AGENTS.md`, `docs/diagrams/*.mmd`, `docs/specs/<active>.md`) describe the system *as it is today* and must pass `check_drift.py`.
 - **Immutable records** (`docs/adr/NNNN-*.md`, `docs/telemetry/*.md`) capture *point-in-time decisions and runs*. Never silently rewrite an old ADR to match a new architecture; supersede it with a new ADR so future humans and agents can read *why* the design evolved.
 

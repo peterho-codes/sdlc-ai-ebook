@@ -10,6 +10,8 @@ jobs:
   build-release:
     name: Build DRM-free HTML, EPUB & PDF
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -42,8 +44,23 @@ jobs:
           MMDC_PUPPETEER_CONFIG: .github/puppeteer-config.json
         run: python scripts/build_book.py --formats html,epub,pdf
 
-      - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ebook-editions
-          path: ebook/book/
+      - name: Publish DRM-free assets to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/book-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              ebook/book/from-blueprints-to-agents.epub \
+              ebook/book/from-blueprints-to-agents.pdf \
+              ebook/cover.png \
+              --clobber
+          else
+            gh release create "$TAG" \
+              ebook/book/from-blueprints-to-agents.epub \
+              ebook/book/from-blueprints-to-agents.pdf \
+              ebook/cover.png \
+              --title "From Blueprints to Agents — ${TAG#book-}" \
+              --generate-notes
+          fi

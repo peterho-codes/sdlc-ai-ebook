@@ -148,6 +148,7 @@ Those three numbers (`-55.8%` time, `+26%` tasks, `+19%` time) do *not* contradi
 Now look at our own controlled experiment in `examples/waitlist-app/` — documented in full inside `docs/telemetry/step2-vip-webhooks-run.md` — through the lens of those three studies.
 
 On commit `f7c9ff1`, we handed an isolated coding agent (`feat/vip-priority-webhooks`) *zero implementation code* and strictly four sets of repository artefacts prepared during Part I and Part II:
+
 - `examples/waitlist-app/AGENTS.md` (scope, eight non-negotiable invariants, repo map, exact verification commands)
 - `docs/specs/vip-priority-and-webhooks.md` (UC-5, UC-6, NFR-5 through NFR-8, traceability matrix)
 - `docs/adr/0003-webhook-delivery-and-ssrf-boundaries.md` (signing, SSRF rules, timeout isolation)

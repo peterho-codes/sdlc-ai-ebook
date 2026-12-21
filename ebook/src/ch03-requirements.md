@@ -295,6 +295,7 @@ Across this book we build the **Event Sign-up & Waitlist Service** under `exampl
 ### 3. Use Cases
 
 #### UC-1: Create and Open Event
+
 - **Primary actor:** Organiser
 - **Preconditions:** Authenticated with `organiser` API key.
 - **Main flow:**
@@ -306,6 +307,7 @@ Across this book we build the **Event Sign-up & Waitlist Service** under `exampl
   - Attempting to open a non-`DRAFT` event: reject with conflict (`409`).
 
 #### UC-2: Register for Event / Join Waitlist
+
 - **Primary actor:** Attendee (or Organiser)
 - **Preconditions:** Event exists and is in `OPEN` or `FULL` status.
 - **Main flow:**
@@ -322,6 +324,7 @@ Across this book we build the **Event Sign-up & Waitlist Service** under `exampl
 Notice step 2 runs *before* step 3: `Idempotency-Key` replay must precede duplicate-`email` rejection so legitimate retries never hit `409`.
 
 #### UC-3: Cancel Registration and Auto-Promote
+
 - **Primary actor:** Attendee (or Organiser)
 - **Preconditions:** Registration exists for the event and is not already `CANCELLED`.
 - **Main flow:**
@@ -335,6 +338,7 @@ Notice step 2 runs *before* step 3: `Idempotency-Key` replay must precede duplic
   - Event or registration not found (`404`).
 
 #### UC-4: Cancel Event
+
 - **Primary actor:** Organiser
 - **Preconditions:** Authenticated with `organiser` API key; event is not already `CANCELLED`.
 - **Main flow:**
