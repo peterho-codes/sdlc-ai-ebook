@@ -1,15 +1,256 @@
-% Minimal XeLaTeX/Tectonic preamble for pandoc PDF export.
+% Modern technical-monograph preamble for Pandoc -> Tectonic / XeLaTeX PDF export.
 % Note: Pandoc already loads graphicx, booktabs, longtable, xcolor, microtype,
-% and babel (via --metadata lang=en-GB).
+% hyperref, and babel (via --metadata lang=en-GB). Do NOT load babel here.
 
-% Preserve figure sizing cleanly on print pages
-\setkeys{Gin}{width=\linewidth,keepaspectratio}
+% -----------------------------------------------------------------------------
+% 1. Balanced modern page geometry (eliminates huge default LaTeX margins)
+% -----------------------------------------------------------------------------
+\usepackage[
+  paper=a4paper,
+  top=0.78in,
+  bottom=0.80in,
+  left=0.72in,
+  right=0.72in,
+  headheight=14pt,
+  headsep=16pt,
+  footskip=26pt
+]{geometry}
 
-% Clean code block styling
-\usepackage{framed}
-\definecolor{shadecolor}{RGB}{246,248,250}
+% -----------------------------------------------------------------------------
+% 2. Brand palette matching ebook/cover.png
+% -----------------------------------------------------------------------------
+\definecolor{brandnavy}{HTML}{0B1628}
+\definecolor{coverbg}{HTML}{0E1A2A}
+\definecolor{brandslate}{HTML}{1E293B}
+\definecolor{brandmuted}{HTML}{64748B}
+\definecolor{brandteal}{HTML}{0D9488}
+\definecolor{brandtealdark}{HTML}{0F766E}
+\definecolor{brandtealbg}{HTML}{F0FDFA}
+\definecolor{brandamber}{HTML}{D97706}
+\definecolor{brandamberbg}{HTML}{FFFBEB}
+\definecolor{brandsnap}{HTML}{334155}
+\definecolor{brandsnapbg}{HTML}{F1F5F9}
+\definecolor{brandcodebg}{HTML}{F4F7FB}
+\definecolor{brandborder}{HTML}{CBD5E1}
+\definecolor{brandquotebg}{HTML}{F8FAFC}
 
-% Avoid orphan headings
+% Clean hyperlinks (no harsh PDF boxes; defer until Pandoc loads hyperref)
+\AtBeginDocument{%
+  \hypersetup{
+    colorlinks=true,
+    linkcolor=brandnavy,
+    urlcolor=brandtealdark,
+    citecolor=brandtealdark,
+    pdftitle={From Blueprints to Agents},
+    pdfauthor={Adapted from open-swe-book}
+  }%
+}
+
+% -----------------------------------------------------------------------------
+% 3. Typography — bundled SIL OFL IBM Plex Sans + JetBrains Mono
+% -----------------------------------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{IBMPlexSans}[
+  Path=ebook/fonts/,
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
+  Ligatures=TeX
+]
+\setsansfont{IBMPlexSans}[
+  Path=ebook/fonts/,
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
+  Ligatures=TeX
+]
+\setmonofont{JetBrainsMono}[
+  Path=ebook/fonts/,
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
+  Scale=0.82
+]
+
+% Comfortable modern reading rhythm (left-aligned prevents ugly river gaps around code identifiers)
+\color{brandslate}
+\linespread{1.24}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\raggedright
+\setlength{\rightskip}{0pt plus 2em}
+
+% -----------------------------------------------------------------------------
+% 4. Modern Chapter & Section Hierarchy (titlesec)
+% -----------------------------------------------------------------------------
+\usepackage{titlesec}
 \usepackage{needspace}
-\let\oldsection\section
-\renewcommand{\section}{\needspace{4\baselineskip}\oldsection}
+
+% Fresh page per chapter, crisp teal accent bar, bold navy title (no duplicate "Chapter N")
+\titleformat{\chapter}[block]
+  {\normalfont\fontsize{21}{25}\selectfont\bfseries\color{brandnavy}}
+  {}
+  {0pt}
+  {\textcolor{brandteal}{\rule{\linewidth}{2.5pt}}\\[10pt]}
+  [\vspace{4pt}\textcolor{brandborder}{\rule{\linewidth}{0.6pt}}]
+\titlespacing*{\chapter}{0pt}{-12pt}{18pt}
+
+\titleformat{\section}[block]
+  {\needspace{8\baselineskip}\normalfont\fontsize{13.5}{17}\selectfont\bfseries\color{brandnavy}}
+  {}
+  {0pt}
+  {}
+  [\vspace{2pt}\textcolor{brandborder}{\rule{\linewidth}{0.4pt}}]
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+
+\titleformat{\subsection}[block]
+  {\needspace{7\baselineskip}\normalfont\fontsize{11.2}{14.5}\selectfont\bfseries\color{brandtealdark}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+
+\titleformat{\subsubsection}[block]
+  {\needspace{3\baselineskip}\normalfont\fontsize{10.5}{13.5}\selectfont\bfseries\color{brandslate}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+
+% Suppress default report-class auto-numbering since titles already carry section numbers
+\setcounter{secnumdepth}{-1}
+\setcounter{tocdepth}{1}
+
+% -----------------------------------------------------------------------------
+% 5. Clean Running Headers & Footers (fancyhdr)
+% -----------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8.5}{10}\selectfont\color{brandmuted}From Blueprints to Agents}
+\fancyhead[R]{\fontsize{8.5}{10}\selectfont\color{brandmuted}\nouppercase{\leftmark}}
+\fancyfoot[L]{\fontsize{8}{10}\selectfont\color{brandmuted}CC BY-SA 4.0 (DRM-free)}
+\fancyfoot[R]{\fontsize{8.5}{10}\selectfont\bfseries\color{brandnavy}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{brandborder}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[L]{\fontsize{8}{10}\selectfont\color{brandmuted}CC BY-SA 4.0 (DRM-free)}
+  \fancyfoot[R]{\fontsize{8.5}{10}\selectfont\bfseries\color{brandnavy}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Keep \leftmark clean (no uppercase CHAPTER prefix)
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+
+% -----------------------------------------------------------------------------
+% 6. Colour-Coded Callout Cards & Styled Code Blocks (tcolorbox)
+% -----------------------------------------------------------------------------
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+
+\newtcolorbox{bridgebox}{
+  breakable,
+  enhanced,
+  colback=brandtealbg,
+  colframe=brandborder,
+  borderline west={3.5pt}{0pt}{brandteal},
+  boxrule=0.4pt,
+  arc=3pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  fontupper=\color{brandslate}\fontsize{9.6}{13.6}\selectfont
+}
+
+\newtcolorbox{trybox}{
+  breakable,
+  enhanced,
+  colback=brandamberbg,
+  colframe=brandborder,
+  borderline west={3.5pt}{0pt}{brandamber},
+  boxrule=0.4pt,
+  arc=3pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=9pt, after skip=9pt,
+  fontupper=\color{brandslate}\fontsize{9.6}{13.6}\selectfont
+}
+
+\newtcolorbox{snapshotbox}{
+  breakable,
+  enhanced,
+  colback=brandsnapbg,
+  colframe=brandborder,
+  borderline west={3.5pt}{0pt}{brandsnap},
+  boxrule=0.4pt,
+  arc=3pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  fontupper=\color{brandslate}\fontsize{9.4}{13.2}\selectfont
+}
+
+\newtcolorbox{quotebox}{
+  breakable,
+  enhanced,
+  colback=brandquotebg,
+  colframe=brandborder,
+  borderline west={3pt}{0pt}{brandnavy},
+  boxrule=0.3pt,
+  arc=2pt,
+  left=11pt, right=11pt, top=7pt, bottom=7pt,
+  before skip=9pt, after skip=9pt,
+  fontupper=\color{brandslate}\fontsize{9.6}{13.6}\selectfont
+}
+
+% Upgrade Pandoc's code Shaded block to a crisp rounded card
+\renewenvironment{Shaded}{%
+  \begin{tcolorbox}[
+    breakable,
+    enhanced,
+    colback=brandcodebg,
+    colframe=brandborder,
+    borderline west={2.5pt}{0pt}{brandnavy},
+    boxrule=0.4pt,
+    arc=3pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    before skip=8pt, after skip=8pt,
+    fontupper=\linespread{1.05}\fontsize{8.2}{10.5}\selectfont
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+% -----------------------------------------------------------------------------
+% 7. Lists, Tables & Figures
+% -----------------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist[itemize]{itemsep=3pt, topsep=4pt, parsep=2pt, label=\textcolor{brandteal}{\textbullet}}
+\setlist[enumerate]{itemsep=3pt, topsep=4pt, parsep=2pt}
+
+% Airy tables
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{5.5pt}
+\setlength{\LTpre}{10pt}
+\setlength{\LTpost}{10pt}
+
+% Responsive figure sizing & styled captions
+\setkeys{Gin}{width=\linewidth,keepaspectratio}
+\usepackage{caption}
+\captionsetup{
+  font={small,it},
+  labelfont={bf,color=brandnavy},
+  textfont={color=brandmuted},
+  skip=6pt
+}
+
+% Keep Pandoc's horizontal rule clean and subtle without overriding \rule
+\makeatletter
+\def\pandocrule{\vspace{6pt}{\color{brandborder}\hrule height 0.5pt}\vspace{6pt}}
+\makeatother

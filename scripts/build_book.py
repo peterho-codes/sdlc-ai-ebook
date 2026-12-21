@@ -30,6 +30,11 @@ DIAGRAMS_DIR = ROOT / "diagrams"
 DIAGRAMS_RENDERED = DIAGRAMS_DIR / "rendered"
 SRC_ASSETS = EBOOK_SRC / "assets"
 SRC_DIAGRAMS_ASSETS = SRC_ASSETS / "diagrams"
+SRC_FONTS_ASSETS = SRC_ASSETS / "fonts"
+FONTS_SRC = EBOOK_DIR / "fonts"
+THEME_DIR = EBOOK_DIR / "theme"
+EPUB_CSS = THEME_DIR / "epub.css"
+CALLOUTS_LUA = ROOT / "scripts" / "callouts.lua"
 COVER_SRC = EBOOK_DIR / "cover.png"
 LATEX_PREAMBLE = ROOT / "latex" / "preamble.tex"
 SUMMARY_PATH = EBOOK_SRC / "SUMMARY.md"
@@ -39,6 +44,9 @@ TOOLS_MMDC = ROOT / ".tools" / "mermaid" / "node_modules" / ".bin"
 
 SVG_ASSET_RE = re.compile(r"assets/diagrams/([A-Za-z0-9_.-]+)\.svg")
 INLINE_COVER_RE = re.compile(r"!\[[^\]]*\]\(assets/cover\.png\)\s*")
+EMPTY_SOURCES_RE = re.compile(
+    r"(?:\n---\s*\n+)?\n#{2,3}\s+Sources\s*\n+(?=(?:\[\^[^\]]+\]:[^\n]*\n*)+\Z)"
+)
 
 
 def stage_cover_asset() -> Path | None:
@@ -48,6 +56,18 @@ def stage_cover_asset() -> Path | None:
     dest = SRC_ASSETS / "cover.png"
     shutil.copy2(COVER_SRC, dest)
     return dest
+
+
+def stage_font_assets() -> list[Path]:
+    if not FONTS_SRC.is_dir():
+        return []
+    SRC_FONTS_ASSETS.mkdir(parents=True, exist_ok=True)
+    staged: list[Path] = []
+    for ttf in sorted(FONTS_SRC.glob("*.ttf")):
+        dest = SRC_FONTS_ASSETS / ttf.name
+        shutil.copy2(ttf, dest)
+        staged.append(ttf)
+    return staged
 
 
 def resolve_tool(name: str, local_candidates: list[Path]) -> str | None:
@@ -145,32 +165,43 @@ def write_pandoc_sources(
             expanded = SVG_ASSET_RE.sub(r"assets/diagrams/\1.pdf", expanded)
         if strip_inline_cover:
             expanded = INLINE_COVER_RE.sub("", expanded)
+        # In Pandoc output, footnote definitions are hoisted to page footnotes
+        # (PDF) or endnotes (EPUB), leaving footnote-only "### Sources" headings empty.
+        expanded = EMPTY_SOURCES_RE.sub("\n\n", expanded)
         dest = out_dir / chapter.name
         dest.write_text(expanded, encoding="utf-8")
         outputs.append(dest)
     return outputs
 
 
-def build_html() -> None:
+def build_html(out_dir: Path) -> None:
     mdbook = require_tool("mdbook", [TOOLS_BIN / "mdbook.exe", TOOLS_BIN / "mdbook"])
-    run_cmd([mdbook, "build", str(EBOOK_DIR)])
+    run_cmd([mdbook, "build", "--dest-dir", str(out_dir), str(EBOOK_DIR)])
 
 
-def build_epub(chapters: list[Path], cover_path: Path | None) -> Path:
+def build_epub(
+    chapters: list[Path],
+    cover_path: Path | None,
+    fonts: list[Path],
+    out_dir: Path,
+) -> Path:
     pandoc = require_tool("pandoc", [TOOLS_BIN / "pandoc.exe", TOOLS_BIN / "pandoc"])
     sources = write_pandoc_sources(
         chapters,
-        EBOOK_BUILD / "_pandoc_epub",
+        out_dir / "_pandoc_epub",
         pdf_diagrams=False,
         strip_inline_cover=cover_path is not None,
     )
-    out_file = EBOOK_BUILD / "from-blueprints-to-agents.epub"
+    out_file = out_dir / "from-blueprints-to-agents.epub"
     out_file.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         pandoc,
         "--file-scope",
         *[str(s) for s in sources],
         f"--resource-path={EBOOK_SRC}",
+        f"--lua-filter={CALLOUTS_LUA}",
+        f"--css={EPUB_CSS}",
+        "--highlight-style=kate",
         "--metadata",
         "title=From Blueprints to Agents",
         "--metadata",
@@ -182,7 +213,10 @@ def build_epub(chapters: list[Path], cover_path: Path | None) -> Path:
         "--metadata",
         "lang=en-GB",
         "--toc",
+        "--toc-depth=2",
     ]
+    for ttf in fonts:
+        cmd.append(f"--epub-embed-font={ttf}")
     if cover_path is not None:
         cmd.append(f"--epub-cover-image={cover_path}")
     cmd.extend(["-o", str(out_file)])
@@ -190,7 +224,7 @@ def build_epub(chapters: list[Path], cover_path: Path | None) -> Path:
     return out_file
 
 
-def build_pdf(chapters: list[Path]) -> Path:
+def build_pdf(chapters: list[Path], cover_path: Path | None, out_dir: Path) -> Path:
     pandoc = require_tool("pandoc", [TOOLS_BIN / "pandoc.exe", TOOLS_BIN / "pandoc"])
     engine = resolve_tool(
         "tectonic", [TOOLS_BIN / "tectonic.exe", TOOLS_BIN / "tectonic"]
@@ -201,15 +235,45 @@ def build_pdf(chapters: list[Path]) -> Path:
             "Run scripts/setup_local_tools.ps1 or install texlive-xetex."
         )
 
-    sources = write_pandoc_sources(chapters, EBOOK_BUILD / "_pandoc_pdf", pdf_diagrams=True)
-    out_file = EBOOK_BUILD / "from-blueprints-to-agents.pdf"
+    use_full_bleed = cover_path is not None and COVER_SRC.is_file()
+    sources = write_pandoc_sources(
+        chapters,
+        out_dir / "_pandoc_pdf",
+        pdf_diagrams=True,
+        strip_inline_cover=use_full_bleed,
+    )
+    out_file = out_dir / "from-blueprints-to-agents.pdf"
     out_file.parent.mkdir(parents=True, exist_ok=True)
+    # Stage fonts inside out_dir/_fonts/ so fontspec receives a drive-less
+    # relative path (avoids Tectonic 0.17 Windows os error 123 on 'C:/.../OT').
+    local_fonts_dir = out_dir / "_fonts"
+    if local_fonts_dir.exists():
+        shutil.rmtree(local_fonts_dir)
+    if FONTS_SRC.is_dir():
+        shutil.copytree(FONTS_SRC, local_fonts_dir)
+    preamble_tmp = out_dir / "_preamble.tex"
+    preamble_tmp.write_text(
+        LATEX_PREAMBLE.read_text(encoding="utf-8").replace("ebook/fonts/", "_fonts/"),
+        encoding="utf-8",
+    )
+    local_cover = out_dir / "_cover.png"
+    if use_full_bleed:
+        shutil.copy2(COVER_SRC, local_cover)
     common_pandoc_args = [
         pandoc,
         "--file-scope",
         *[str(s) for s in sources],
         f"--resource-path={EBOOK_SRC}",
-        f"--include-in-header={LATEX_PREAMBLE}",
+        f"--lua-filter={CALLOUTS_LUA}",
+        f"--include-in-header={preamble_tmp}",
+        "--top-level-division=chapter",
+        "--highlight-style=kate",
+        "-V",
+        "documentclass=report",
+        "-V",
+        "classoption=oneside",
+        "-V",
+        "fontsize=10.5pt",
         "--metadata",
         "title=From Blueprints to Agents",
         "--metadata",
@@ -219,21 +283,58 @@ def build_pdf(chapters: list[Path]) -> Path:
         "--metadata",
         "lang=en-GB",
         "--toc",
+        "--toc-depth=2",
     ]
+    tex_file = out_dir / "from-blueprints-to-agents.tex"
+    run_cmd([*common_pandoc_args, "--standalone", "-o", str(tex_file)])
+    if use_full_bleed:
+        # Replace Pandoc's plain \maketitle with a true Page 1 full-bleed cover (zero blank page).
+        tex_text = tex_file.read_text(encoding="utf-8")
+        cover_page = (
+            "\\begin{titlepage}\n"
+            "\\newgeometry{margin=0pt}\n"
+            "\\pagecolor{coverbg}\n"
+            "\\thispagestyle{empty}\n"
+            "\\topskip=0pt\n"
+            "\\offinterlineskip\n"
+            "\\vbox to 0.998\\paperheight{%\n"
+            "\\vfill\n"
+            "\\hbox to \\paperwidth{\\hss\\includegraphics[width=\\paperwidth,height=0.998\\paperheight,keepaspectratio]{_cover.png}\\hss}%\n"
+            "\\vfill\n"
+            "}\n"
+            "\\end{titlepage}\n"
+            "\\nopagecolor\n"
+            "\\restoregeometry\n"
+        )
+        tex_text, replaced = re.subn(
+            r"\\begin\{document\}\s*\\maketitle\b",
+            lambda _: "\\begin{document}\n" + cover_page,
+            tex_text,
+            count=1,
+        )
+        if replaced != 1:
+            raise RuntimeError(
+                "Failed to replace \\begin{document} \\maketitle with full-bleed cover."
+            )
+        tex_file.write_text(tex_text, encoding="utf-8")
+
     if Path(engine).name.lower().startswith("tectonic"):
-        # Two-step pandoc -> .tex -> tectonic avoids a Windows stdin pipe quirk
-        # between Pandoc 3.6 and Tectonic 0.17.
-        tex_file = EBOOK_BUILD / "from-blueprints-to-agents.tex"
         cache_dir = ROOT / ".tools" / "tectonic-cache"
         cache_dir.mkdir(parents=True, exist_ok=True)
         env = os.environ.copy()
         env["TECTONIC_CACHE_DIR"] = str(cache_dir)
-        run_cmd([*common_pandoc_args, "--standalone", "-o", str(tex_file)])
-        run_cmd([engine, "--outdir", str(EBOOK_BUILD), str(tex_file)], env=env)
-        if tex_file.is_file():
-            tex_file.unlink()
+        run_cmd([engine, "--outdir", str(out_dir), str(tex_file)], cwd=out_dir, env=env)
     else:
-        run_cmd([*common_pandoc_args, f"--pdf-engine={engine}", "-o", str(out_file)])
+        # Run XeLaTeX twice so table of contents and cross-references settle.
+        run_cmd([engine, "-interaction=nonstopmode", str(tex_file)], cwd=out_dir)
+        run_cmd([engine, "-interaction=nonstopmode", str(tex_file)], cwd=out_dir)
+    if tex_file.is_file():
+        tex_file.unlink()
+    for tmp_tex in (preamble_tmp, local_cover):
+        if tmp_tex.is_file():
+            tmp_tex.unlink()
+    if local_fonts_dir.exists():
+        shutil.rmtree(local_fonts_dir)
     return out_file
 
 
@@ -255,8 +356,14 @@ def main() -> int:
         default="html,epub,pdf",
         help="Comma-separated formats to build: html, epub, pdf (default: html,epub,pdf)",
     )
+    parser.add_argument(
+        "--out-dir",
+        default=str(EBOOK_BUILD),
+        help="Output directory for built editions (default: ebook/book)",
+    )
     args = parser.parse_args()
     formats = parse_formats(args.formats)
+    out_dir = Path(args.out_dir).resolve()
 
     print("Step 1/3: Verifying book links, includes, and diagram mirrors...")
     if verify_book.main() != 0:
@@ -272,17 +379,20 @@ def main() -> int:
     cover_path = stage_cover_asset()
     if cover_path is not None:
         print(f"Staged cover asset: {cover_path}")
+    fonts = stage_font_assets()
+    if fonts:
+        print(f"Staged {len(fonts)} font file(s) from {FONTS_SRC}")
     chapters = active_chapters()
     if "html" in formats:
-        build_html()
+        build_html(out_dir)
     if "epub" in formats:
-        epub_path = build_epub(chapters, cover_path)
+        epub_path = build_epub(chapters, cover_path, fonts, out_dir)
         print(f"Built EPUB: {epub_path} ({epub_path.stat().st_size} bytes)")
     if "pdf" in formats:
-        pdf_path = build_pdf(chapters)
+        pdf_path = build_pdf(chapters, cover_path, out_dir)
         print(f"Built PDF:  {pdf_path} ({pdf_path.stat().st_size} bytes)")
 
-    for tmp_dir in (EBOOK_BUILD / "_pandoc_epub", EBOOK_BUILD / "_pandoc_pdf"):
+    for tmp_dir in (out_dir / "_pandoc_epub", out_dir / "_pandoc_pdf"):
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir)
 

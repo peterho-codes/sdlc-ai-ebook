@@ -12,7 +12,7 @@ Parts of *From Blueprints to Agents — The SDLC You Know, and the One That's He
 
 This work is an independent adaptation. Thomas Hastings and the original contributors have **not** endorsed, reviewed, or sponsored this ebook or its companion repository.
 
-All adapted prose, figures, diagrams, and templates in this ebook remain licensed under **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/legalcode). Companion application code under `examples/waitlist-app/` is licensed under the **MIT Licence** (see `examples/waitlist-app/LICENSE`).
+All adapted prose, figures, diagrams, and templates in this ebook remain licensed under **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/legalcode). Companion application code under `examples/waitlist-app/` is licensed under the **MIT Licence** (see `examples/waitlist-app/LICENSE`). Bundled typefaces (`ebook/fonts/`) are **IBM Plex Sans** and **JetBrains Mono**, redistributed under the **SIL Open Font License 1.1** (see `ebook/fonts/OFL-IBMPlex.txt` and `ebook/fonts/OFL-JetBrainsMono.txt`).
 
 ## Secondary Reference Policy (Non-Adapted Source)
 

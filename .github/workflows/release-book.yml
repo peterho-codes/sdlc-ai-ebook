@@ -32,7 +32,7 @@ jobs:
       - name: Install pandoc & XeLaTeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc texlive-xetex texlive-lang-english texlive-latex-extra
+          sudo apt-get install -y pandoc texlive-xetex texlive-lang-english texlive-latex-extra texlive-pictures
 
       - name: Check code/diagram/AGENTS.md drift
         run: python scripts/check_drift.py
