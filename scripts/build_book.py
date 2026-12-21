@@ -28,7 +28,9 @@ EBOOK_SRC = EBOOK_DIR / "src"
 EBOOK_BUILD = EBOOK_DIR / "book"
 DIAGRAMS_DIR = ROOT / "diagrams"
 DIAGRAMS_RENDERED = DIAGRAMS_DIR / "rendered"
-SRC_DIAGRAMS_ASSETS = EBOOK_SRC / "assets" / "diagrams"
+SRC_ASSETS = EBOOK_SRC / "assets"
+SRC_DIAGRAMS_ASSETS = SRC_ASSETS / "diagrams"
+COVER_SRC = EBOOK_DIR / "cover.png"
 LATEX_PREAMBLE = ROOT / "latex" / "preamble.tex"
 SUMMARY_PATH = EBOOK_SRC / "SUMMARY.md"
 
@@ -36,6 +38,16 @@ TOOLS_BIN = ROOT / ".tools" / "bin"
 TOOLS_MMDC = ROOT / ".tools" / "mermaid" / "node_modules" / ".bin"
 
 SVG_ASSET_RE = re.compile(r"assets/diagrams/([A-Za-z0-9_.-]+)\.svg")
+INLINE_COVER_RE = re.compile(r"!\[[^\]]*\]\(assets/cover\.png\)\s*")
+
+
+def stage_cover_asset() -> Path | None:
+    if not COVER_SRC.is_file():
+        return None
+    SRC_ASSETS.mkdir(parents=True, exist_ok=True)
+    dest = SRC_ASSETS / "cover.png"
+    shutil.copy2(COVER_SRC, dest)
+    return dest
 
 
 def resolve_tool(name: str, local_candidates: list[Path]) -> str | None:
@@ -116,7 +128,12 @@ def expand_includes(md_path: Path) -> str:
     return verify_book.INCLUDE_RE.sub(_replace, text)
 
 
-def write_pandoc_sources(chapters: list[Path], out_dir: Path, pdf_diagrams: bool) -> list[Path]:
+def write_pandoc_sources(
+    chapters: list[Path],
+    out_dir: Path,
+    pdf_diagrams: bool,
+    strip_inline_cover: bool = False,
+) -> list[Path]:
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -126,6 +143,8 @@ def write_pandoc_sources(chapters: list[Path], out_dir: Path, pdf_diagrams: bool
         expanded = expand_includes(chapter)
         if pdf_diagrams:
             expanded = SVG_ASSET_RE.sub(r"assets/diagrams/\1.pdf", expanded)
+        if strip_inline_cover:
+            expanded = INLINE_COVER_RE.sub("", expanded)
         dest = out_dir / chapter.name
         dest.write_text(expanded, encoding="utf-8")
         outputs.append(dest)
@@ -137,26 +156,37 @@ def build_html() -> None:
     run_cmd([mdbook, "build", str(EBOOK_DIR)])
 
 
-def build_epub(chapters: list[Path]) -> Path:
+def build_epub(chapters: list[Path], cover_path: Path | None) -> Path:
     pandoc = require_tool("pandoc", [TOOLS_BIN / "pandoc.exe", TOOLS_BIN / "pandoc"])
-    sources = write_pandoc_sources(chapters, EBOOK_BUILD / "_pandoc_epub", pdf_diagrams=False)
+    sources = write_pandoc_sources(
+        chapters,
+        EBOOK_BUILD / "_pandoc_epub",
+        pdf_diagrams=False,
+        strip_inline_cover=cover_path is not None,
+    )
     out_file = EBOOK_BUILD / "from-blueprints-to-agents.epub"
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    run_cmd(
-        [
-            pandoc,
-            "--file-scope",
-            *[str(s) for s in sources],
-            f"--resource-path={EBOOK_SRC}",
-            "--metadata",
-            "title=From Blueprints to Agents",
-            "--metadata",
-            "lang=en-GB",
-            "--toc",
-            "-o",
-            str(out_file),
-        ]
-    )
+    cmd = [
+        pandoc,
+        "--file-scope",
+        *[str(s) for s in sources],
+        f"--resource-path={EBOOK_SRC}",
+        "--metadata",
+        "title=From Blueprints to Agents",
+        "--metadata",
+        "subtitle=The SDLC You Know, and the One That's Here",
+        "--metadata",
+        "author=Adapted from open-swe-book",
+        "--metadata",
+        "rights=CC BY-SA 4.0 (DRM-free)",
+        "--metadata",
+        "lang=en-GB",
+        "--toc",
+    ]
+    if cover_path is not None:
+        cmd.append(f"--epub-cover-image={cover_path}")
+    cmd.extend(["-o", str(out_file)])
+    run_cmd(cmd)
     return out_file
 
 
@@ -183,6 +213,10 @@ def build_pdf(chapters: list[Path]) -> Path:
         "--metadata",
         "title=From Blueprints to Agents",
         "--metadata",
+        "subtitle=The SDLC You Know, and the One That's Here",
+        "--metadata",
+        "author=Adapted from open-swe-book",
+        "--metadata",
         "lang=en-GB",
         "--toc",
     ]
@@ -196,6 +230,8 @@ def build_pdf(chapters: list[Path]) -> Path:
         env["TECTONIC_CACHE_DIR"] = str(cache_dir)
         run_cmd([*common_pandoc_args, "--standalone", "-o", str(tex_file)])
         run_cmd([engine, "--outdir", str(EBOOK_BUILD), str(tex_file)], env=env)
+        if tex_file.is_file():
+            tex_file.unlink()
     else:
         run_cmd([*common_pandoc_args, f"--pdf-engine={engine}", "-o", str(out_file)])
     return out_file
@@ -233,15 +269,22 @@ def main() -> int:
     print(f"Rendered {len(rendered)} Mermaid diagram(s): {', '.join(rendered)}")
 
     print("Step 3/3: Building requested edition(s)...")
+    cover_path = stage_cover_asset()
+    if cover_path is not None:
+        print(f"Staged cover asset: {cover_path}")
     chapters = active_chapters()
     if "html" in formats:
         build_html()
     if "epub" in formats:
-        epub_path = build_epub(chapters)
+        epub_path = build_epub(chapters, cover_path)
         print(f"Built EPUB: {epub_path} ({epub_path.stat().st_size} bytes)")
     if "pdf" in formats:
         pdf_path = build_pdf(chapters)
         print(f"Built PDF:  {pdf_path} ({pdf_path.stat().st_size} bytes)")
+
+    for tmp_dir in (EBOOK_BUILD / "_pandoc_epub", EBOOK_BUILD / "_pandoc_pdf"):
+        if tmp_dir.exists():
+            shutil.rmtree(tmp_dir)
 
     print("All requested formats built successfully.")
     return 0

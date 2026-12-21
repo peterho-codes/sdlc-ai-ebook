@@ -26,6 +26,8 @@ No figures, tables, section outlines, or extended passages are reproduced from t
 
 | Chapter / Appendix | Classification | Base Source Mapping | Notes |
 |---|---|---|---|
+| Front Matter — Title, Credits & Licence (`00-front-matter.md`) | [N] | Original (`CC BY-SA 4.0`) | Attribution, non-endorsement, DRM-free guarantee, dual-licence notice |
+| Cover Art (`ebook/cover.png`) | [N] | Original (`CC BY-SA 4.0`) | Minimalist architectural cover; no personal author name |
 | Ch 1 — Why Software Engineering | [A] | `open-swe-book` Ch 1 (1.1, 1.3–1.5; shortened 1.6) | Condensed; Therac-25 ethics case; reader-path guide added |
 | Ch 2 — Process Models: Waterfall, V, Agile | [A] | `open-swe-book` Ch 2 (2.1, 2.2, 2.3.1–2.3.2, 2.4, 2.5) | Spiral & Shape Up dropped; decision table added |
 | Ch 3 — Requirements: Stories, Use Cases, Priorities | [A] + [N] | `open-swe-book` Ch 3 (3.1, 3.4, 3.4.4), Ch 5 (5.1–5.4), Ch 4 (4.4.1) | COCOMO/Delphi/Kano dropped; NFRs added |

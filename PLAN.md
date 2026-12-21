@@ -106,12 +106,12 @@ Ch 4 estimation (apart from MoSCoW), Ch 11 security (split into Ch 7's 2-page Ap
 ## Licensing and compliance checklist
 
 - [x] Start **employer outside-work and publication rules** clearance in **Step 0** (do not wait until release), especially for a paid edition. *(Sorted.)*
-- [ ] Release the whole ebook (prose, figures, diagrams, and adapted templates such as 5.3.1) under **CC BY-SA 4.0**. Selling is allowed; buyers can legally re-share.
-- [ ] **No DRM / TPM (CC BY-SA 4.0 §2(a)(4)):** Disable DRM on all EPUB/PDF storefronts (Leanpub, Gumroad, KDP) and avoid exclusivity clauses (e.g., KDP Select) that conflict with open CC BY-SA distribution.
-- [ ] **Attribution & non-endorsement (CC BY-SA 4.0 §3(a)):** Credit page must include title, author (Thomas Hastings and contributors), original copyright notice, link to https://www.swebook.org and pinned commit `a16935d`, CC BY-SA 4.0 licence URI, non-endorsement disclaimer, and a statement that the text was condensed and adapted with new chapters added. Maintain a chapter-level adaptation/provenance table in `NOTICE.md`.
-- [ ] **Licence boundary clarity:** Book prose, diagrams, and adapted templates = CC BY-SA 4.0; companion code repo = MIT (keep the MIT notice in the code repo); independent paid add-ons (e.g., video walkthroughs that do not adapt CC BY-SA text) remain outside ShareAlike.
-- [ ] **Google whitepaper hygiene:** Do not mirror its section outline. Summarise ideas in your own words with citations only, no figures/tables/long quotes, link to the original, and cite primary empirical studies directly.
-- [ ] Commercial value comes from what *you* add: running-example repo, templates, updates, possibly a video walkthrough.
+- [x] Release the whole ebook (prose, figures, diagrams, and adapted templates such as 5.3.1) under **CC BY-SA 4.0**. Selling is allowed; buyers can legally re-share. *(Verified in `LICENSE-PROSE.md` and `ebook/src/00-front-matter.md`.)*
+- [x] **No DRM / TPM (CC BY-SA 4.0 §2(a)(4)):** Disable DRM on all EPUB/PDF storefronts (Leanpub, Gumroad, KDP) and avoid exclusivity clauses (e.g., KDP Select) that conflict with open CC BY-SA distribution. *(Release workflow and front matter explicitly commit to DRM-free editions.)*
+- [x] **Attribution & non-endorsement (CC BY-SA 4.0 §3(a)):** Credit page must include title, author (Thomas Hastings and contributors), original copyright notice, link to https://www.swebook.org and pinned commit `a16935d`, CC BY-SA 4.0 licence URI, non-endorsement disclaimer, and a statement that the text was condensed and adapted with new chapters added. Maintain a chapter-level adaptation/provenance table in `NOTICE.md`. *(Verified in `00-front-matter.md` and `NOTICE.md`.)*
+- [x] **Licence boundary clarity:** Book prose, diagrams, and adapted templates = CC BY-SA 4.0; companion code repo = MIT (keep the MIT notice in the code repo); independent paid add-ons (e.g., video walkthroughs that do not adapt CC BY-SA text) remain outside ShareAlike. *(Documented in `LICENSE-PROSE.md`, `00-front-matter.md`, `NOTICE.md`, and `examples/waitlist-app/LICENSE`.)*
+- [x] **Google whitepaper hygiene:** Do not mirror its section outline. Summarise ideas in your own words with citations only, no figures/tables/long quotes, link to the original, and cite primary empirical studies directly. *(Verified across Ch 10–13 and Appendix C.)*
+- [x] Commercial value comes from what *you* add: running-example repo, templates, updates, possibly a video walkthrough. *(Companion `examples/waitlist-app/`, live Vercel demo, Appendix A–B templates delivered.)*
 
 ---
 

@@ -34,6 +34,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc texlive-xetex texlive-lang-english texlive-latex-extra
 
+      - name: Check code/diagram/AGENTS.md drift
+        run: python scripts/check_drift.py
+
       - name: Build DRM-free HTML, EPUB, and PDF editions
         env:
           MMDC_PUPPETEER_CONFIG: .github/puppeteer-config.json
@@ -43,8 +46,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ebook-editions
-          path: |
-            ebook/book/index.html
-            ebook/book/assets/
-            ebook/book/from-blueprints-to-agents.epub
-            ebook/book/from-blueprints-to-agents.pdf
+          path: ebook/book/

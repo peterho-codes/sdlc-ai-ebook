@@ -1,6 +1,6 @@
 [book]
 title = "From Blueprints to Agents — The SDLC You Know, and the One That's Here"
-authors = ["Adaptation based on Thomas Hastings and contributors (open-swe-book)"]
+authors = ["Adapted from open-swe-book (based on Thomas Hastings and contributors)"]
 language = "en-GB"
 src = "src"
 

@@ -1,5 +1,7 @@
 # Summary
 
+[Title, Credits & Licence](00-front-matter.md)
+
 # Part I — The Traditional SDLC
 
 - [1. Why Software Engineering](ch01-why-software-engineering.md)
