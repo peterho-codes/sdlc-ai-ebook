@@ -22,8 +22,8 @@
 - [12. The SDLC, Phase by Phase, with Agents](ch12-sdlc-with-agents.md)
 - [13. Economics, Measurement and Where to Start](ch13-economics-and-adoption.md)
 
-<!-- Appendices
+# Appendices
+
 - [A. The Running Example, Built Twice](appendix-a-running-example.md)
 - [B. Templates](appendix-b-templates.md)
 - [C. Further Reading](appendix-c-further-reading.md)
--->

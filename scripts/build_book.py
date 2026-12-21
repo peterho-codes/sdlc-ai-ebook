@@ -145,6 +145,7 @@ def build_epub(chapters: list[Path]) -> Path:
     run_cmd(
         [
             pandoc,
+            "--file-scope",
             *[str(s) for s in sources],
             f"--resource-path={EBOOK_SRC}",
             "--metadata",
@@ -175,6 +176,7 @@ def build_pdf(chapters: list[Path]) -> Path:
     out_file.parent.mkdir(parents=True, exist_ok=True)
     common_pandoc_args = [
         pandoc,
+        "--file-scope",
         *[str(s) for s in sources],
         f"--resource-path={EBOOK_SRC}",
         f"--include-in-header={LATEX_PREAMBLE}",
