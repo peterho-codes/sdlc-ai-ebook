@@ -1,6 +1,7 @@
 # Summary
 
-<!-- Part I — The Traditional SDLC
+# Part I — The Traditional SDLC
+
 - [1. Why Software Engineering](ch01-why-software-engineering.md)
 - [2. Process Models: Waterfall, V, Agile](ch02-process-models.md)
 - [3. Requirements: Stories, Use Cases, Priorities](ch03-requirements.md)
@@ -9,7 +10,6 @@
 - [6. Design Patterns](ch06-design-patterns.md)
 - [7. Quality: Reviews, Static Checks, Testing & Security Baseline](ch07-quality-and-security.md)
 - [8. Git, Delivery and Maintenance](ch08-git-delivery-maintenance.md)
--->
 
 # Part II — The Bridge
 
