@@ -29,3 +29,4 @@
 - [A. The Running Example, Built Twice](appendix-a-running-example.md)
 - [B. Templates](appendix-b-templates.md)
 - [C. Further Reading](appendix-c-further-reading.md)
+- [D. Glossary](appendix-d-glossary.md)

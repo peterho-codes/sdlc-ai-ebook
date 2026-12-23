@@ -1,6 +1,6 @@
 # 8. Git, Delivery and Maintenance
 
-A pull request left open for three weeks rarely fails loudly on merge. Usually it merges cleanly, slips a broken routing rewrite past a green local test run, and hits production after its author has moved on. Minutes later, `GET /events` returns `404` on the live URL while local `pytest` stays green. Nobody dares touch the wiring because no test pins down what the working endpoints actually return — so another patch gets bolted onto the side, making the next release slower and riskier still.
+A pull request left open for three weeks rarely fails loudly on merge. Usually it merges, slips a broken routing rewrite past a green local test run, and hits production after its author has moved on. Minutes later, `GET /events` returns `404` on the live URL while local `pytest` stays green. Nobody dares touch the wiring because no test pins down what the working endpoints actually return — so another patch gets bolted onto the side, making the next release slower and riskier still.
 
 You already know basic Git commands. Reliable teams treat version control, automated delivery, and safe evolution as one continuous loop. Chapters 3–7 gave you specs, diagrams, architecture decisions, design patterns, and a local verification baseline. This chapter finishes Part I by turning those artefacts into a repeatable delivery system: short-lived branches and atomic pull requests, a fast CI/CD gate targeting Vercel serverless functions, and characterisation tests that make evolving live code safe.
 
@@ -8,7 +8,7 @@ You already know basic Git commands. Reliable teams treat version control, autom
 
 ## 8.1 Branch, Commit and Pull-Request Discipline
 
-Version control underpins every quality gate in software engineering. You cannot review reliably, automate checks on every change, roll back cleanly, or measure delivery speed until every edit has a name, an isolated history, and an owner. Because Git stores content-addressed snapshots in a directed acyclic graph, branching and reverting are cheap. Your workflow should exploit that cheapness.
+Version control underpins every quality gate in software engineering. You cannot review reliably, automate checks on every change, roll back, or measure delivery speed until every edit has a name, an isolated history, and an owner. Because Git stores content-addressed snapshots in a directed acyclic graph, branching and reverting are cheap. Your workflow should exploit that cheapness.
 
 ### 8.1.1 Trunk-Based Flow and Short-Lived Branches
 
@@ -63,7 +63,7 @@ Follow the **Golden Rule of Rebasing**: rebase *unpushed* local commits onto `ma
 
 When a textual conflict does occur, treat it as routine rather than alarming. Run `git config --global merge.conflictstyle zdiff3` once so conflict markers include the common **ancestor** alongside both edits — seeing what the line said before either branch changed it usually makes the right merge obvious. Edit out all marker lines carefully, avoid blindly clicking "Accept Both" in an IDE (concatenated edits often compile while duplicating logic), verify the resolved file runs clean under `ruff`, `mypy`, and `pytest`, and remember `git merge --abort` is always a safe reset button. The best conflict prevention mirrors good architecture: short-lived branches, daily integration, clear module ownership, and a shared auto-formatter so diffs carry logic changes rather than whitespace churn.
 
-Mark key states with **annotated tags**. Libraries typically use Semantic Versioning (`vMAJOR.MINOR.PATCH`). Companion and migration repos also benefit from milestone tags: here, `ch03`–`ch09` freeze each chapter's exact `examples/waitlist-app/` snapshot so readers can inspect `git diff ch07..ch08` cleanly.
+Mark key states with **annotated tags**. Libraries typically use Semantic Versioning (`vMAJOR.MINOR.PATCH`). Companion and migration repos also benefit from milestone tags: here, `ch03`–`ch09` freeze each chapter's exact `examples/waitlist-app/` snapshot so readers can inspect `git diff ch07..ch08`.
 
 ---
 
@@ -93,13 +93,13 @@ Two primary-source incidents show why both *automation* and *progressive exposur
 - **Knight Capital (1 August 2012):** Per the U.S. SEC enforcement order (Release No. 34-70694, 2013), an engineer manually copied new order-routing code onto eight servers and missed one. The un-updated server triggered a repurposed feature flag tied to dormant 2003 code ("Power Peg"), executing runaway orders costing over \$460 million in ~45 minutes. Rolling back the seven updated servers during triage pushed the broken behaviour onto all eight, and 97 pre-open alert emails lacked an owner. *Manual deploys drift; untested rollbacks can worsen an outage.*
 - **CrowdStrike (19 July 2024):** Per CrowdStrike's root-cause analysis (August 2024), configuration update "Channel File 291" slipped past a defective validator and pushed globally to Windows kernel sensors at once, triggering boot loops on roughly 8.5 million hosts. *Config is code*, and automation without staged rollout (canaries or rings) ships latent defects worldwide at maximum speed.
 
-For a small FastAPI API, scale those guardrails proportionally: deploy strictly from CI/CD (never manual uploads), inspect per-PR preview deployments before merge, review routing config like code, and test rollback before an incident hits. If you hide incomplete work behind **feature flags**, distinguish short-lived *release flags* (deleted once rollout finishes), long-lived *operational kill switches* (tested regularly), and time-boxed *experiment flags* — and never repurpose a retired flag name for new behaviour, because dormant code paths can still wake up.
+For a small FastAPI API, scale those guardrails proportionally: deploy strictly from CI/CD (never manual uploads), inspect per-PR preview deployments before merge, review routing config like code, and test rollback before an incident hits. If you hide incomplete work behind **feature flags**, distinguish short-lived *release flags* (deleted once rollout finishes), long-lived *operational kill switches* (tested regularly), and time-boxed *experiment flags*, and never repurpose a retired flag name for new behaviour, because dormant code paths can still wake up.
 
 ### 8.2.3 Environments and Ephemeral Serverless Persistence
 
 Ship one immutable artefact across environments and inject differences solely via environment variables — Twelve-Factor App Factor III (*Config*). Never commit API keys, database URLs, or staging secrets.
 
-Deploying to Vercel exposes a hard architectural constraint: **ephemeral serverless filesystems**. Python functions scale across concurrent instances and recycle on cold starts, so writing production state to local SQLite silently loses data and causes split-brain reads.
+Deploying to Vercel exposes a hard architectural constraint: **ephemeral serverless filesystems**. Python functions scale across concurrent instances and recycle on cold starts, so writing production state to local SQLite quietly loses data and causes split-brain reads.
 
 ADR 0001 (Chapter 4) and the `Repository` / `Adapter` / `Factory` seams (Chapter 6) isolate that constraint completely:
 
@@ -154,11 +154,11 @@ Feathers identifies two ways to edit untested code:
 1. **Edit and pray:** read, guess, edit, click around manually, deploy, and hope.
 2. **Cover and modify:** locate your *change points*, build automated tests locking current behaviour, and *then* edit under that safety net.
 
-Break the "cannot test without refactoring, cannot refactor without tests" deadlock with the **smallest enabling change** — inject a parameter, introduce a `Protocol` seam, or swap in an in-memory adapter — just enough to run tests cleanly before deeper edits.
+Break the "cannot test without refactoring, cannot refactor without tests" deadlock with the **smallest enabling change** — inject a parameter, introduce a `Protocol` seam, or swap in an in-memory adapter — just enough to run tests before deeper edits.
 
 ### 8.3.2 Characterisation Tests: Locking Golden Behaviour
 
-Specification tests (Chapter 7) assert what code *should* do. When maintaining inherited code — or preparing for a major refactor — docs are often stale or missing, so a **characterisation test** flips the oracle: *current running behaviour* sets the expected output.
+Specification tests (Chapter 7) assert what code *should* do. When maintaining inherited code (or preparing for a major refactor) docs are often stale or missing, so a **characterisation test** flips the oracle: *current running behaviour* sets the expected output.
 
 Follow four steps:
 
@@ -167,9 +167,9 @@ Follow four steps:
 3. Read the *actual* status code, JSON keys, defaults, and side effects from the failure message.
 4. Promote those observed values into the assertion so the suite locks today's contract.
 
-If probing reveals a quirk or suspected bug, **resist fixing it in the same commit**. Pin the observed behaviour first, commit the test net cleanly, and fix the bug later in its own reviewed PR. External callers often rely on undocumented quirks; characterisation tests stop you from breaking them silently.
+If probing reveals a quirk or suspected bug, **resist fixing it in the same commit**. Pin the observed behaviour first, commit the test net, and fix the bug later in its own reviewed PR. External callers often rely on undocumented quirks; characterisation tests stop you from breaking them silently.
 
-In practice, trace one endpoint end to end rather than guessing from source comments. On `POST /events/{event_id}/registrations`, an initial probe passing an intentionally wrong expected tier or missing key set fails with the live response dictionary from FastAPI's `TestClient`; promoting that output pins `"tier": "STANDARD"`, `"status": "CONFIRMED"`, the echoed `"idempotency_key"`, and the exact set of eight JSON keys. When inheriting unfamiliar modules, modern tooling can speed up *reading* the code and suggesting edge cases to probe — yet the running system itself remains the sole oracle. Always verify any summary or generated test expectation against actual execution output before trusting it.
+In practice, trace one endpoint end to end rather than guessing from source comments. On `POST /events/{event_id}/registrations`, an initial probe passing an intentionally wrong expected tier or missing key set fails with the live response dictionary from FastAPI's `TestClient`; promoting that output pins `"tier": "STANDARD"`, `"status": "CONFIRMED"`, the echoed `"idempotency_key"`, and the exact set of eight JSON keys. When inheriting unfamiliar modules, modern tooling can speed up *reading* the code and suggesting edge cases to probe, yet the running system itself remains the sole oracle. Always verify any summary or generated test expectation against actual execution output before trusting it.
 
 ### 8.3.3 Small-Step Refactoring Under Green Tests
 
@@ -180,16 +180,16 @@ Aim refactoring at concrete **code smells** rather than perfection:
 - **Magic literals:** replace bare values (`8`, `3.0`) with named constants or config.
 - **Deep nesting:** flatten conditionals with **guard clauses** (early returns).
 - **Real duplication:** extract helpers when blocks genuinely change for the *same* reason.
-- **Long functions / argument lists:** apply **SOFA** — **S**hort, **O**ne thing, **F**ew arguments, single **A**bstraction level — and group coupled inputs into dataclasses or Pydantic models.
+- **Long functions / argument lists:** apply **SOFA** — **S**hort, **O**ne thing, **F**ew arguments, single **A**bstraction level, and group coupled inputs into dataclasses or Pydantic models.
 - **Tangled I/O:** push SQL, HTTP, and filesystem work behind `Protocol` ports so core logic stays pure.
 
-Commit refactors (`refactor:`) separately from feature or bug-fix commits (`feat:`, `fix:`) so reviewers verify each cleanly and `git revert` stays surgical.
+Commit refactors (`refactor:`) separately from feature or bug-fix commits (`feat:`, `fix:`) so reviewers verify each and `git revert` stays surgical.
 
 ### 8.3.4 Technical Debt Triage and Strangler Fig
 
 Ward Cunningham's **technical debt** metaphor (1992) frames shortcuts as loans that charge **interest** on every future change. Distinguish **deliberate debt** (a tracked shortcut, such as starting locally with `InMemoryEventRepository` while scheduling `PostgresEventRepository` before launch) from **inadvertent debt** (drag accumulated through shifting requirements or untested patches).
 
-Pay down principal where you actually pay interest — **high-churn modules** touched every sprint — not dormant files nobody edits. Follow the **Boy Scout Rule** within scope: leave the lines you already touch slightly cleaner, and log bigger problems in the backlog rather than smuggling rewrites into unrelated PRs.
+Pay down principal where you actually pay interest (**high-churn modules** touched every sprint) not dormant files nobody edits. Follow the **Boy Scout Rule** within scope: leave the lines you already touch slightly cleaner, and log bigger problems in the backlog rather than smuggling rewrites into unrelated PRs.
 
 When a subsystem genuinely defies incremental repair, use Fowler's **strangler fig** pattern (2004) instead of a big-bang rewrite. Place a routing seam in front of the legacy module, rebuild one slice behind the same contract, shift traffic to verify it live, and delete the old path only once production holds steady.
 
@@ -235,9 +235,9 @@ One line keeps local `uv`, GitHub Actions, and Vercel builds aligned on Python `
 {{#include ../../examples/waitlist-app/tests/test_characterisation.py}}
 ```
 
-This test locks exact v1 JSON key sets, initial statuses (`DRAFT`, `STANDARD`, `CONFIRMED`), seat count (`0`), and echoed `idempotency_key` across event creation, opening, and registration. Never weaken these assertions to force a new feature green. In `ch09`, when VIP priority promotion and outbound webhooks arrive on top of this service, passing `test_characterisation.py` unmodified is what proves existing v1 callers remain unbroken — including verifying that default registrations still land as `STANDARD` and `CONFIRMED` when no `tier` field is supplied.
+This test locks exact v1 JSON key sets, initial statuses (`DRAFT`, `STANDARD`, `CONFIRMED`), seat count (`0`), and echoed `idempotency_key` across event creation, opening, and registration. Never weaken these assertions to force a new feature green. In `ch09`, when VIP priority promotion and outbound webhooks arrive on top of this service, passing `test_characterisation.py` unmodified is what proves existing v1 callers remain unbroken, including verifying that default registrations still land as `STANDARD` and `CONFIRMED` when no `tier` field is supplied.
 
-Notice also how commit `0248345` sorted imports to satisfy `ruff` and committed `uv.lock` right before tagging `ch08`. That small hygiene step ensured both CI jobs booted cleanly from pinned dependencies on a fresh runner rather than relying on a warm local environment.
+Notice also how commit `0248345` sorted imports to satisfy `ruff` and committed `uv.lock` right before tagging `ch08`. That small hygiene step ensured both CI jobs booted from pinned dependencies on a fresh runner rather than relying on a warm local environment.
 
 ### 5. Dual-job CI pipeline (`.github/workflows/ci.yml`)
 
@@ -276,7 +276,7 @@ Spend 15–20 minutes applying these checks to an active repository:
 
 ---
 
-> **Agent Bridge:** Every guardrail here powers autonomous work in **Chapter 9** and **Part III**. When a coding agent implements a feature on a short-lived branch, **atomic pull requests** keep human review fast and blast radius bounded; the exact **CI gates** in `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, `check_drift.py`) act as the non-negotiable completion oracle rejecting broken output automatically (Chapter 11); and **characterisation tests** in `tests/test_characterisation.py` lock v1 contracts so no agent can weaken or silently alter existing behaviour while evolving legacy code (Chapter 12). Without Git discipline, automated pipelines, and golden-behaviour locks, agent speed only ships defects faster.
+> **Agent Bridge:** Every guardrail here powers autonomous work in **Chapter 9** and **Part III**. When a coding agent implements a feature on a short-lived branch, **atomic pull requests** keep human review fast and blast radius bounded; the exact **CI gates** in `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, `check_drift.py`) act as the non-negotiable completion oracle rejecting broken output automatically (Chapter 11); and **characterisation tests** in `tests/test_characterisation.py` lock v1 contracts so no agent can weaken or quietly alter existing behaviour while evolving legacy code (Chapter 12). Without Git discipline, automated pipelines, and golden-behaviour locks, agent speed only ships defects faster.
 
 ---
 

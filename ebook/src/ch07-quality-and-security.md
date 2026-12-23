@@ -2,7 +2,7 @@
 
 Every memorable production incident starts with a green tick. The diff passed formatting checks. A reviewer skimmed it and typed *LGTM*. The happy-path test registered Alice for a two-seat workshop, received HTTP `201`, and called it done. Then, under launch traffic, a capacity of `0` slipped past a loose guard, a retried request double-booked a seat, and an attendee key unlocked an organiser route because authentication had been confused with authorisation. None of those faults needed an exotic distributed-systems bug; each walked straight through a gap where one check stopped and the team assumed another was watching.
 
-Static checks, peer review, dynamic tests, and baseline application security are overlapping nets, not competing ideologies. Reviews and static analysers catch faults *on the page* before execution; dynamic tests provoke failures with boundary and adversarial inputs; security controls assume an attacker rather than a cooperative caller. This chapter condenses all four into a Python 3.12 workflow you can enforce on every change — including changes written by coding agents.
+Static checks, peer review, dynamic tests, and baseline application security are overlapping nets, not competing ideologies. Reviews and static analysers catch faults *on the page* before execution; dynamic tests provoke failures with boundary and adversarial inputs; security controls assume an attacker rather than a cooperative caller. This chapter condenses all four into a Python 3.12 workflow you can enforce on every change, including changes written by coding agents.
 
 ---
 
@@ -21,10 +21,10 @@ Most teams reserve heavyweight multi-role inspections for high-risk work (auth f
 - **Intent:** Does this change solve the right problem, match the specification, and respect ADR boundaries? A tidy patch that imports `sqlite3` inside a FastAPI handler still violates Chapter 6's Repository seam.
 - **Trust:** Approval transfers ownership to the team. Rubber-stamping to "unblock" a colleague creates false confidence worse than an honest pause.
 
-Four habits keep reviews sharp:
+Four habits keep reviews clear:
 
 1. **Keep diffs small; respond within hours.** A 60-line PR gets read properly the same afternoon; a 1,500-line PR invites fatigue, stale branches, and merge conflicts. When a change waits days for review, authors either context-switch away or stack new branches on unreviewed assumptions so defects cascade. Split unrelated refactors into separate PRs.
-2. **Assign invested experts.** Persistence, auth, and outbound networking changes need review from someone who owns that boundary — not whoever clears their inbox first. If you lack context to judge correctness, say so and route the change instead of rubber-stamping it.
+2. **Assign invested experts.** Persistence, auth, and outbound networking changes need review from someone who owns that boundary, not whoever clears their inbox first. If you lack context to judge correctness, say so and route the change instead of rubber-stamping it.
 3. **Practise repository stewardship.** Ask *"Does this leave the repository healthier?"* rather than *"Would I have written this loop differently?"* Hold the line on correctness, design, missing tests, and security; waive personal taste.
 4. **Automate mechanical checks.** Never spend human comments on formatting, import order, or missing annotations.
 
@@ -42,7 +42,7 @@ Four habits keep reviews sharp:
 Three automated static-checker families belong in every Python 3.12 project:
 
 - **Linters (`ruff`).** Flag unused imports, shadowed names, suspicious simplifications, mutable defaults, and formatting drift in milliseconds.
-- **Strict static typing (`mypy --strict`).** Dynamic Python lets type mismatches survive quietly until runtime — or corrupt values silently:
+- **Strict static typing (`mypy --strict`).** Dynamic Python lets type mismatches survive quietly until runtime, or corrupt values silently:
 
 ```python
 def seat_fee(unit_price: float, quantity: int) -> float:
@@ -68,7 +68,7 @@ def export_roster(rows: list[tuple[str, int]], path: str) -> str | None:
     return path
 ```
 
-On the happy path the file closes cleanly; on a single bad row, the early return leaks the file descriptor. Static path analysers flag that pair mechanically even when the acquisition and early return sit a screen apart. Security-focused static scanners (SAST, §7.4) extend this same data-flow technique from resource leaks to untrusted input reaching SQL, shell, or template sinks.
+On the happy path the file closes; on a single bad row, the early return leaks the file descriptor. Static path analysers flag that pair mechanically even when the acquisition and early return sit a screen apart. Security-focused static scanners (SAST, §7.4) extend this same data-flow technique from resource leaks to untrusted input reaching SQL, shell, or template sinks.
 
 ### 7.1.3 Precision, Recall, and Trusting Your Gates
 
@@ -122,7 +122,7 @@ Because static analysers approximate every execution without running code, they 
 
 ## 7.2 Testing Fundamentals: Levels, Pyramid, and Input Design
 
-Testing catches defects visible only at runtime. As Dijkstra observed, it shows the *presence* of bugs, never their *absence* — so our job is picking inputs sharp enough that surviving defects become rare.
+Testing catches defects visible only at runtime. As Dijkstra observed, it shows the *presence* of bugs, never their *absence* — so our job is picking inputs clear enough that surviving defects become rare.
 
 ### 7.2.1 Four Core Decisions, FIRST, and Test Doubles
 
@@ -158,7 +158,7 @@ When a service test runs against a working fake and a notification spy, refactor
 - **Integration tests** wire real collaborators together: SQLite queries, or FastAPI requests passing through `TestClient`, Pydantic schemas, exception handlers, and auth middleware. Two units that pass alone still fail together if one lowercases emails and the other matches case-sensitively.
 - **Functional, system, and acceptance tests** verify full workflows against stories and NFRs. Chapter 3's `Given / When / Then` scenarios map directly to acceptance tests like `test_full_waitlist_and_fifo_promotion_flow`. A shallow **smoke test** (`GET /health` → `200 {"status": "ok"}`) confirms deployments are alive before deeper probes run.
 
-Cost rises sharply up the stack, motivating the **test pyramid**:
+Cost rises noticeably up the stack, motivating the **test pyramid**:
 
 ```text
           /\
@@ -174,11 +174,11 @@ Inverting it produces the **ice-cream cone**: slow, brittle E2E suites masking t
 
 Eliminate **flaky tests** at their four root causes: (1) **async timing/races** (never paper over races with `sleep`), (2) **shared mutable state** (build fresh state per test, as `test_api.py` does via `_client()`), (3) **order dependence**, and (4) **live external dependencies** (inject fake transports). Quarantine incorrigible flakes until fixed or deleted.
 
-Finally, **never trust a test you have never seen fail.** Suppose a tired developer accidentally changes `if self.capacity < 1:` to `if self.capacity <= 1:`, rejecting valid single-seat workshops, or changes it to `if self.capacity < 0:`, letting zero-seat events slip through. If your suite passes against both edits, your boundary coverage is decorative. Temporarily flip the guard, confirm the test turns red *for the expected reason*, then revert. **Mutation testing** (`mutmut` in Python) automates this check by injecting dozens of small plausible bugs — flipping `<` to `<=`, changing constants by one, negating guards — and reporting the **mutation score** (killed mutants divided by total mutants). Surviving mutants point straight to weak assertions. Run mutation testing selectively on critical domain modules or changed files rather than every commit, because re-running the suite per mutant takes time.
+Finally, **never trust a test you have never seen fail.** Suppose a tired developer accidentally changes `if self.capacity < 1:` to `if self.capacity <= 1:`, rejecting valid single-seat workshops, or changes it to `if self.capacity < 0:`, letting zero-seat events slip through. If your suite passes against both edits, your boundary coverage is decorative. Temporarily flip the guard, confirm the test turns red *for the expected reason*, then revert. **Mutation testing** (`mutmut` in Python) automates this check by injecting dozens of small plausible bugs — flipping `<` to `<=`, changing constants by one, negating guards, and reporting the **mutation score** (killed mutants divided by total mutants). Surviving mutants point straight to weak assertions. Run mutation testing selectively on critical domain modules or changed files rather than every commit, because re-running the suite per mutant takes time.
 
 ### 7.2.3 Equivalence Partitioning and Boundary-Value Analysis
 
-**Equivalence partitioning** groups inputs the spec treats identically — including *invalid* classes — and picks one representative per region. Testing capacities `10`, `11`, `12`, and `13` wastes effort checking one behaviour four times while missing negative values. **Boundary-value analysis** probes the exact edges where `<` vs. `<=` and off-by-one bugs cluster: just below, at, and just above each boundary.
+**Equivalence partitioning** groups inputs the spec treats identically (including *invalid* classes) and picks one representative per region. Testing capacities `10`, `11`, `12`, and `13` wastes effort checking one behaviour four times while missing negative values. **Boundary-value analysis** probes the exact edges where `<` vs. `<=` and off-by-one bugs cluster: just below, at, and just above each boundary.
 
 | Field | Partition / boundary | Values | Expected outcome |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Finally, **never trust a test you have never seen fail.** Suppose a tired develo
 | `email` | Invalid: empty / missing `@` / edge `@` | `""`, `"not-an-email"`, `"@example.com"`, `"user@"` | `ValidationError` |
 | `email` | Valid: mixed case & whitespace | `"Amina@Example.COM "` | Normalised to `"amina@example.com"` |
 
-Notice why both `0` and `-1` earn a slot: `if capacity < 0:` accepts `0` (creating an unbookable event), while `if capacity <= 1:` breaks valid solo sessions. In `pytest`, parametrisation captures the matrix cleanly:
+Notice why both `0` and `-1` earn a slot: `if capacity < 0:` accepts `0` (creating an unbookable event), while `if capacity <= 1:` breaks valid solo sessions. In `pytest`, parametrisation captures the matrix:
 
 ```python
 @pytest.mark.parametrize("capacity", [0, -1, -100])
@@ -253,7 +253,7 @@ Example tests check hand-picked paths; **property-based tests** declare universa
 - **Idempotency:** Repeating `register(..., idempotency_key=k)` returns the same `registration.id` with zero extra seats or notifications.
 - **FIFO monotonicity:** Under default FIFO promotion, waitlisted rows keep strictly increasing `seq`.
 
-In Python, **Hypothesis** generates adversarial sequences and automatically **shrinks** any failure down to the smallest reproducing counterexample — turning a chaotic 28-step sequence into the exact two calls that broke your invariant (illustrative sketch — `hypothesis` is not installed in `waitlist-app`):
+In Python, **Hypothesis** generates adversarial sequences and automatically **shrinks** any failure down to the smallest reproducing counterexample, turning a chaotic 28-step sequence into the exact two calls that broke your invariant (illustrative sketch — `hypothesis` is not installed in `waitlist-app`):
 
 ```python
 # Illustrative Hypothesis sketch (requires installing `hypothesis`)
@@ -282,7 +282,7 @@ Even without Hypothesis, asking *"what must stay true regardless of call order?"
 
 ## 7.4 Application Security Baseline
 
-Functional testing asks *"does it do what users asked?"* AppSec asks *"does it do **only** that when attacked?"* Keep three terms straight: a **vulnerability** is a weakness you own (an unparameterised query, a missing role check), a **threat** is an actor or event targeting it, and an **exploit** is the concrete technique turning weakness into compromise. That lens protects the **CIA triad** — **Confidentiality**, **Integrity**, and **Availability** — via **defence in depth** (independent layers that fail separately) shifted left into design, static analysis, and automated tests.
+Functional testing asks *"does it do what users asked?"* AppSec asks *"does it do **only** that when attacked?"* Keep three terms straight: a **vulnerability** is a weakness you own (an unparameterised query, a missing role check), a **threat** is an actor or event targeting it, and an **exploit** is the concrete technique turning weakness into compromise. That lens protects the **CIA triad** (**Confidentiality**, **Integrity**, and **Availability**) via **defence in depth** (independent layers that fail separately) shifted left into design, static analysis, and automated tests.
 
 ### OWASP Top 10:2025 Awareness
 
@@ -322,7 +322,7 @@ Note one deliberate nuance in `sqlite_repo.py`: `placeholders = ",".join("?" for
 
 ### Authentication vs. Authorisation (Constant-Time Checks)
 
-Keep two HTTP gates sharp:
+Keep two HTTP gates clear:
 
 - **Authentication (`401 Unauthorized`):** *Who are you?* Missing or bad `X-API-Key` headers stop here.
 - **Authorisation (`403 Forbidden`):** *May you do this?* An authenticated attendee calling `POST /events` or `/cancel` receives `403`.
@@ -344,7 +344,7 @@ def _resolve_role(api_key: str | None) -> Role:
 
 ### Secret Hygiene and Supply-Chain Basics
 
-Load secrets from environment variables or a secret manager (`ORGANISER_API_KEY`, `ATTENDEE_API_KEY`, `DATABASE_URL`) — never Git, docs, or `AGENTS.md`. The `"dev-organiser-key"` / `"dev-attendee-key"` fallbacks above exist purely for zero-setup local tests; **deployed services must set real secrets and fail closed if missing**. Never log raw `Authorization` headers, API keys, webhook secrets, or connection URLs, and override `__repr__` on secret-bearing adapters. On the supply-chain side (`A03:2025`), treat every new package as a trust decision: keep runtime dependencies minimal (`waitlist-app` needs only `fastapi`, `pydantic`, and `uvicorn` in core) and pin exact transitive versions with `uv.lock` so upstream releases cannot silently alter production builds.
+Load secrets from environment variables or a secret manager (`ORGANISER_API_KEY`, `ATTENDEE_API_KEY`, `DATABASE_URL`) — never Git, docs, or `AGENTS.md`. The `"dev-organiser-key"` / `"dev-attendee-key"` fallbacks above exist purely for zero-setup local tests; **deployed services must set real secrets and fail closed if missing**. Never log raw `Authorization` headers, API keys, webhook secrets, or connection URLs, and override `__repr__` on secret-bearing adapters. On the supply-chain side (`A03:2025`), treat every new package as a trust decision: keep runtime dependencies minimal (`waitlist-app` needs only `fastapi`, `pydantic`, and `uvicorn` in core) and pin exact transitive versions with `uv.lock` so upstream releases cannot quietly alter production builds.
 
 ### Outbound SSRF Awareness
 
@@ -440,11 +440,11 @@ Run these four 15-minute checks on an active repository you maintain:
 > Pick a numeric bound, date range, or identifier validator. Write its valid/invalid partitions and edge values (below, at, above) as one `@pytest.mark.parametrize` test. Flip `<` to `<=` temporarily and confirm the test fails for the right reason before reverting.
 
 > **Try this 3 — Turn one fake into a contract test.**
-> Extract a `pytest` fixture with `params=["memory", "real"]` around one repository or adapter port. Run three core assertions — round-trip persistence, missing-item lookup, and ordering/uniqueness — against both implementations to flush out silent drift.
+> Extract a `pytest` fixture with `params=["memory", "real"]` around one repository or adapter port. Run three core assertions (round-trip persistence, missing-item lookup, and ordering/uniqueness) against both implementations to flush out silent drift.
 
 > **Try this 4 — Run a 15-minute AppSec sweep.**
 > Check your repo for: (1) SQL built with f-strings or `+`, (2) secrets compared with `==` instead of `hmac.compare_digest`, (3) write routes missing server-side `401`/`403` checks, and (4) outbound HTTP calls lacking timeouts, private-IP blocking, or disabled redirects. Ship the top fix with a regression test directly exercising the real guard.
 
 ---
 
-> **Agent Bridge:** Every deterministic gate built in this chapter — `ruff`, `mypy --strict`, boundary suites, parametrised `EventRepository` contract tests, and AppSec checks on `401`/`403`, parameterised SQL, constant-time comparison, and outbound redirects — becomes load-bearing harness infrastructure in Part III. Coding agents generate plausible code quickly, yet without sharp executable gates they quietly weaken assertions, let adapters drift, or miss unsafe client defaults such as automatic HTTP redirects. In **Chapter 9**, these suites anchor the verification contract for agent-built features; in **Chapter 11 (§11.3)**, they harden into **agent-proof test suites** protected by CI guarded-file checks, suppression budgets, and independent evaluator runs so no agent can pass a build by moving the goalposts.
+> **Agent Bridge:** Every deterministic gate built in this chapter — `ruff`, `mypy --strict`, boundary suites, parametrised `EventRepository` contract tests, and AppSec checks on `401`/`403`, parameterised SQL, constant-time comparison, and outbound redirects — becomes load-bearing harness infrastructure in Part III. Coding agents generate plausible code quickly, yet without clear executable gates they quietly weaken assertions, let adapters drift, or miss unsafe client defaults such as automatic HTTP redirects. In **Chapter 9**, these suites anchor the verification contract for agent-built features; in **Chapter 11 (§11.3)**, they harden into **agent-proof test suites** protected by CI guarded-file checks, suppression budgets, and independent evaluator runs so no agent can pass a build by moving the goalposts.

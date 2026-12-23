@@ -45,5 +45,6 @@ No figures, tables, section outlines, or extended passages are reproduced from t
 | Appendix A — The Running Example, Built Twice | [N] | Original (`examples/waitlist-app/`) | MIT code, CC BY-SA 4.0 narrative |
 | Appendix B — Templates | [N] + [A] | `open-swe-book` 5.3.1 (use-case template) + original | CC BY-SA 4.0 |
 | Appendix C — Further Reading | [A] + [N] | `open-swe-book` Open Resources + primary studies | Merged and pruned |
+| Appendix D — Glossary | [N] | Original (`CC BY-SA 4.0`) | Concise 30-term reference for students and practitioners |
 
 *Key: **[A]** adapted · **[N]** new writing · **[G]** conceptual reference to Osmani, Saboo & Kartakis (2026) with independent prose and primary citations.*

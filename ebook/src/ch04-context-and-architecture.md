@@ -2,7 +2,7 @@
 
 You can build a working backend without a single diagram. Teams do it every week: a FastAPI route here, a direct `sqlite3` write there, a background task bolted onto a handler to meet Friday's demo. For the first month it ships fast. Then you deploy to a serverless platform with an ephemeral filesystem and watch registrations vanish between cold starts. Or a client retries a timed-out `POST` and claims two seats. Like renovating a house without knowing which walls are load-bearing, software reveals its invisible structure during a production incident rather than a design review.
 
-Chapter 3 covered *what* the system must do: stories, MoSCoW priorities, use cases, and non-functional requirements (NFRs). This chapter turns from problem to solution. Before modelling individual classes (Chapter 5) or picking implementation patterns (Chapter 6), you decide where the system stops, which actors and external services cross its boundary, how its runtime and code structures separate concerns, and *why* the expensive choices were made. Captured as plain-text Mermaid diagrams and lightweight Architecture Decision Records (ADRs), those choices become durable artefacts your team — and later your coding agents — can enforce.
+Chapter 3 covered *what* the system must do: stories, MoSCoW priorities, use cases, and non-functional requirements (NFRs). This chapter turns from problem to solution. Before modelling individual classes (Chapter 5) or picking implementation patterns (Chapter 6), you decide where the system stops, which actors and external services cross its boundary, how its runtime and code structures separate concerns, and *why* the expensive choices were made. Captured as plain-text Mermaid diagrams and lightweight Architecture Decision Records (ADRs), those choices become durable artefacts your team (and later your coding agents) can enforce.
 
 ---
 
@@ -14,7 +14,7 @@ A system's architecture is the set of **structures** needed to reason about it: 
 
 Two phrases do the heavy lifting:
 
-- **Externally visible properties.** Architecture deals with the *outside* of each part — what it offers, requires, and guarantees — not its private internals. "The service reaches storage solely through `EventRepository`" is an architectural statement. "The in-memory adapter stores records in a Python `dict`" is an implementation detail.
+- **Externally visible properties.** Architecture deals with the *outside* of each part (what it offers, requires, and guarantees) not its private internals. "The service reaches storage solely through `EventRepository`" is an architectural statement. "The in-memory adapter stores records in a Python `dict`" is an implementation detail.
 - **Multiple structures.** A system has different structures depending on the lens: Python packages in `src/`, running processes exchanging HTTPS and SQL, and deployment mappings onto serverless hosts. Mixing them into one picture breeds confusion (§4.3 separates them).
 
 One pragmatic test distinguishes architecture from routine coding: **how expensive is it to reverse?** Changing a helper's parameters takes five minutes. Choosing between an ephemeral local SQLite file and a managed Postgres adapter shapes deployment, testing, concurrency, and recovery for years. Architecture is deciding those high-cost choices on purpose before code hardens around accidental defaults.
@@ -40,10 +40,10 @@ There is no single "best" architecture, only trade-offs fitted to your constrain
 
 1. **Satisfies critical NFRs.** Functional goals fit many shapes; quality goals — cold-start budgets, idempotency, strict authorisation, zero lost seats — rule most of them out.
 2. **Makes likely changes cheap.** You cannot optimise every axis at once, so isolate the decisions most likely to churn: storage engines, notification channels, promotion policies, and external APIs.
-3. **Fits inside a human head.** Conceptual integrity — a few consistent ideas applied everywhere — beats local cleverness (Brooks, 1975/1995). People violate boundaries they cannot remember.
+3. **Fits inside a human head.** Conceptual integrity (a few consistent ideas applied everywhere) beats local cleverness (Brooks, 1975/1995). People violate boundaries they cannot remember.
 4. **Builds and tests in isolation.** A design that forces every unit test to spin up a cloud database ruins feedback loops (Chapter 7).
 
-> **Trade-off principle:** You cannot maximise every quality simultaneously. Strong designs bargain consciously — trading a few interface lines today for fast local tests and swappable storage tomorrow — and write that bargain down.
+> **Trade-off principle:** You cannot maximise every quality simultaneously. Strong designs bargain consciously — trading a few interface lines today for fast local tests and swappable storage tomorrow, and write that bargain down.
 
 ### 4.1.4 Quality-Attribute Scenarios
 
@@ -218,7 +218,7 @@ The single most useful rule in the **development view** is **allowed import dire
 | **`ports/`** *(Interfaces)* | `Protocol` contracts | `domain/` | Concrete `adapters/`, DB/HTTP libs |
 | **`adapters/`** *(Infrastructure)* | Memory, SQLite, Postgres, webhook impls | `ports/`, `domain/`, driver libs | `api/`, `services/` |
 
-Notice **dependency inversion**: `ports/` owns the contract (`EventRepository`, `NotificationObserver`), and `adapters/` conform to it from below using Python 3.12 `typing.Protocol`. Swapping databases or transport libraries never drags `domain/` or `services/` along — and static checks (Chapter 7) can flag forbidden imports automatically.
+Notice **dependency inversion**: `ports/` owns the contract (`EventRepository`, `NotificationObserver`), and `adapters/` conform to it from below using Python 3.12 `typing.Protocol`. Swapping databases or transport libraries never drags `domain/` or `services/` along, and static checks (Chapter 7) can flag forbidden imports automatically.
 
 ### 4.4.3 Lightweight Architecture Decision Records (ADRs)
 
@@ -245,12 +245,12 @@ Teams also benefit from keeping ADR writing lightweight in review. Discuss trade
 
 ### 4.4.4 Avoiding ADR Theatre
 
-Write ADRs only for choices that are costly to reverse, surprising to a cold reader, or cross-cutting — not routine hygiene:
+Write ADRs only for choices that are costly to reverse, surprising to a cold reader, or cross-cutting, not routine hygiene:
 
 | Write an ADR | Leave in PR / linter / issue |
 |---|---|
 | Persistence boundary or serverless constraint | `ruff` line length or formatting rules |
-| Auth scheme, secret hygiene, SSRF boundaries | Local helper naming or refactoring |
+| Auth scheme, secret hygiene, SSRF (Server-Side Request Forgery, unpacked in Chapter 7) boundaries | Local helper naming or refactoring |
 | Sync vs. async side effects & idempotency rules | Ordinary CRUD fields inside existing schemas |
 | New runtime dependency or optional extra | Patch dependency bumps without API shifts |
 | Swappable policy seams (`Strategy`, `Adapter`) | Routine bug fixes restoring documented behaviour |
@@ -301,7 +301,7 @@ At `ch04`, our core architectural artefacts sit side by side in version control:
 | `src/waitlist_app/ports/repositories.py` | Storage `Protocol` contract | Shared adapter tests (Ch 7) |
 | `src/waitlist_app/domain/strategies.py` | Waitlist policy `Protocol` & FIFO default | Strategy pattern & Step 2 VIP (Ch 6, 9) |
 
-Notice how cleanly every artefact traces backwards to a Chapter 3 requirement or deployment constraint and forwards to implementation, testing, and agent context. **Chapter 5** steps inside those walls with Mermaid UML class, sequence, and state diagrams.
+Notice how every artefact traces backwards to a Chapter 3 requirement or deployment constraint and forwards to implementation, testing, and agent context. **Chapter 5** steps inside those walls with Mermaid UML class, sequence, and state diagrams.
 
 ---
 
@@ -316,7 +316,7 @@ Spend 15–20 minutes on an active repository:
 > Add `docs/diagrams/c4-containers.mmd` covering runnable units and major boundaries. Circle every box touched by a recent painful change; if it crossed half the diagram, name the missing boundary.
 
 > **Try this 3 — Write one 25-line ADR.**
-> Capture a quirk newcomers always question ("why no local files?", "why synchronous webhook?"). Commit `docs/adr/0001-<slug>.md` with Context, Decision, and Consequences — including at least one genuine downside.
+> Capture a quirk newcomers always question ("why no local files?", "why synchronous webhook?"). Commit `docs/adr/0001-<slug>.md` with Context, Decision, and Consequences, including at least one genuine downside.
 
 > **Try this 4 — Sharpen one vague quality requirement.**
 > Rewrite "must be fast", "resilient", or "easy to swap" as a four-part scenario (Environment, Stimulus, Response, Response Measure). Check whether your C4 L2 diagram actually supports passing it.

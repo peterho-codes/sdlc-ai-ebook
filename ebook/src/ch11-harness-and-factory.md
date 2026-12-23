@@ -16,7 +16,7 @@ Everything that turns that predictor into a dependable software engineer lives i
 
 $$\text{Agent} = \text{Model} + \text{Harness}$$
 
-Treat the model as a replaceable engine and the harness as durable platform engineering. Pricing, latency, and capability tiers shift every quarter; a clean harness survives every swap. Upgrade the engine inside a solid harness and your pass rate rises cleanly. Drop a stronger engine into a sloppy harness and it simply makes more confident, higher-velocity mistakes.
+Treat the model as a replaceable engine and the harness as durable platform engineering. Pricing, latency, and capability tiers shift every quarter; a clean harness survives every swap. Upgrade the engine inside a solid harness and your pass rate rises. Drop a stronger engine into a sloppy harness and it simply makes more confident, higher-velocity mistakes.
 
 A production coding harness comprises **five distinct layers**, each closing a specific failure mode:
 
@@ -59,9 +59,9 @@ Compare a loose tool definition with a harness-grade one:
 - **Loose:** `run_shell(command: str)` — invites quoting bugs, arbitrary pipes, leaked env vars, unbounded stdout, and destructive commands like `git reset --hard` or `rm -rf`.
 - **Tight:** `read_file_range(path, start_line, end_line)`, `apply_patch(path, target, replacement)`, `run_pytest(test_path)`, and `get_issue(issue_id)` — narrow schemas, bounded output, clear error messages, and auditability at a glance.
 
-Four practical rules make any tool surface sharply more reliable:
+Four practical rules make any tool surface noticeably more reliable:
 
-1. **Bounded, paginated outputs.** One unguarded `grep` or test dump emitting 20,000 lines evicts the task spec from working context. Truncate cleanly with total line counts and a hint for narrowing the query.
+1. **Bounded, paginated outputs.** One unguarded `grep` or test dump emitting 20,000 lines evicts the task spec from working context. Truncate with total line counts and a hint for narrowing the query.
 2. **Actionable, fail-fast errors.** Reject malformed edits or syntax errors *before* touching disk, returning the exact line mismatch rather than writing a half-corrupted file and letting the agent discover it three turns later.
 3. **Physical read/write split.** An evaluator or triage agent should physically omit `write_file`, `git_push`, and `delete_issue` from its schema list. Saying *"please do not edit files"* in a system prompt is a suggestion; omitting the mutating tool is a guarantee.
 4. **Idempotent operations where possible.** Safe retries depend on tools that leave predictable state if called twice after a transient timeout.
@@ -81,7 +81,7 @@ Enforce five concrete isolation boundaries:
 1. **Filesystem isolation.** Mount only the target repository (or a single Git worktree of it). Home directories, `~/.aws`, `~/.ssh`, password stores, and sibling repositories stay completely unmounted. Reference directories and golden fixtures needed for comparison mount read-only.
 2. **Ephemeral state.** Start every run from a clean checkout with pinned toolchain versions. Do not let yesterday's stray `pip install` or lingering `/tmp` SQLite database poison today's run.
 3. **Unprivileged execution.** Never run autonomous agents as `root` or local Administrator. Run under a minimal user with zero `sudo` rights, and **never** mount `/var/run/docker.sock` inside a coding sandbox — socket access is functionally equivalent to handing over host root.
-4. **Resource ceilings.** Cap CPU, memory, disk growth, subprocess count, and per-command wall-clock timeouts. A catastrophic regex, accidental fork bomb, or runaway fixture should terminate cleanly in seconds rather than starving your workstation or CI runner.
+4. **Resource ceilings.** Cap CPU, memory, disk growth, subprocess count, and per-command wall-clock timeouts. A catastrophic regex, accidental fork bomb, or runaway fixture should terminate safely in seconds rather than starving your workstation or CI runner.
 5. **Default-deny network egress.** Block outbound internet access during normal edit-and-test cycles. Separate dependency installation into a controlled pre-flight step, or route approved lookups through an egress proxy that blocks cloud metadata endpoints (`169.254.169.254`), RFC 1918 private networks, host loopback ports, and arbitrary exfiltration domains.
 
 ### Layer 4: Lifecycle hooks
@@ -94,11 +94,11 @@ Three hook points deliver disproportionate leverage:
 - **Post-edit / pre-commit hooks (fast local feedback).** Fire sub-second checks immediately after edits or before commits: syntax validation, `ruff check` / `ruff format --check`, targeted `mypy`, and AST checks such as `scripts/check_drift.py`. Returning exact errors early keeps small slips from cascading across five files.
 - **Pre-PR / CI hooks (authoritative contract gate).** Run the complete suite — `ruff`, strict `mypy src tests`, full `pytest`, drift checks, dependency-lock diffs, secret scans, and protected-file checks — inside an isolated CI environment the agent cannot modify.
 
-Hooks turn prose into physics. During Step 2, our coding agent did **not** pass every static check on its very first try: `ruff` reported six issues (`SIM102` nested `if` in `_is_disallowed_ip`, four `E501` line-length violations, and one `I001` import sort) while `mypy` reported one error (an unused `# type: ignore[attr-defined]`). Because deterministic hooks fed back exact filenames, line numbers, and rule IDs, the agent fixed all seven cleanly on pass 2. Had those rules lived only as gentle prose advice, several would have leaked straight into human review noise.
+Hooks turn prose into physics. In the Chapter 9 case study, deterministic `ruff` and `mypy` hooks caught seven minor issues on pass 1 (exact filenames, line numbers, and rule IDs). Fed back straight into the loop, the agent cleared every one on pass 2 instead of spilling noise into human review.
 
 ### Layer 5: Observability and traces
 
-Without structured traces, you cannot distinguish a lucky fluke from a repeatable engineering process. When an agent run goes right — or fails mysteriously at minute twelve — you need hard evidence showing which files entered context, which commands executed, what failed on pass 1, and what changed on disk.
+Without structured traces, you cannot distinguish a lucky fluke from a repeatable engineering process. When an agent run goes right (or fails mysteriously at minute twelve) you need hard evidence showing which files entered context, which commands executed, what failed on pass 1, and what changed on disk.
 
 Minimum viable telemetry for every autonomous or semi-autonomous run records:
 
@@ -108,7 +108,7 @@ Minimum viable telemetry for every autonomous or semi-autonomous run records:
 - **Elapsed wall time:** launch timestamp, completion timestamp, and duration.
 - **Token and cost figures — *only when exposed by the runtime*.**
 
-Look at our Step 2 log (`examples/waitlist-app/docs/telemetry/step2-vip-webhooks-run.md`). It records launch (`2026-12-20T10:22:56+08:00`) and completion (`2026-12-20T10:26:17+08:00`) — **3 min 21 s** of elapsed wall time — alongside exact diff totals (`6` tracked files modified at `+131 / -11`, `2` new files totalling `836` lines after the review fix, `0` guarded files touched). Crucially, because the subagent runtime did not expose billing telemetry, the log refuses to invent a number:
+The Chapter 9 telemetry log (`docs/telemetry/step2-vip-webhooks-run.md`) follows this exact rule: it records wall-clock time (**3 min 21 s**) and exact diff/test counts, and explicitly refuses to guess billing figures the runtime never exposed:
 
 > *(Note: token counts are not exposed by the subagent runtime, so this log records wall-clock time, diff size, test counts, and exact check outcomes without fabricating token figures.)*
 
@@ -125,7 +125,7 @@ Enforce that exact standard across your team. Label missing metrics *unavailable
 
 ## 11.2 Loop Engineering and the Factory Model
 
-An interactive editor chat — one human nudging one thread back and forth — works well for exploratory spikes and small bug fixes, because *you* serve as scheduler, harness, and evaluator simultaneously. The moment you need repeatable throughput across multiple tasks, supervising keystrokes becomes the bottleneck. You shift to **loop engineering**: designing a **software factory** that feeds scoped tasks into isolated agents, collects deterministic feedback, enforces independent evaluation, and queues review-ready pull requests for humans.
+An interactive editor chat (one human nudging one thread back and forth) works well for exploratory spikes and small bug fixes, because *you* serve as scheduler, harness, and evaluator simultaneously. The moment you need repeatable throughput across multiple tasks, supervising keystrokes becomes the bottleneck. You shift to **loop engineering**: designing a **software factory** that feeds scoped tasks into isolated agents, collects deterministic feedback, enforces independent evaluation, and queues review-ready pull requests for humans.
 
 ![Agent Harness and Verification Loop](assets/diagrams/harness-loop.svg)
 
@@ -189,12 +189,7 @@ Note also how **flaky tests** complicate retries: quarantine nondeterministic in
 
 Asking the same session that wrote a feature to certify it as complete, accurate, and secure invites severe confirmation bias. An agent grading its own homework anchors on the reasoning it already produced, confuses its intent with tool reality, and glides past unexamined library defaults.
 
-Our **Step 2 telemetry** (`examples/waitlist-app/docs/telemetry/step2-vip-webhooks-run.md`) exposes both traps clearly:
-
-1. **The "+52 vs +46" test-count claim.** In its closing prose report, the generator agent confidently claimed it added *"52 new test cases"*. Running `pytest` independently showed **89 passed** against the **43** baseline — a delta of **+46 tests**, not +52. Nothing malicious occurred; the model likely conflated parametrised items or edited lines with collected tests. Without verifying against actual tool output, that overstated count would have landed directly in the PR description and project metrics.
-2. **The redirect-based SSRF bypass (NFR-5).** The generator implemented strong IPv4, IPv6, IPv4-mapped IPv6, localhost, and DNS validation inside `validate_webhook_url()`. All 89 tests passed. Yet independent human security review spotted that `_default_transport()` used `urllib.request.urlopen()` directly — and Python's `urllib` automatically follows HTTP `301`, `302`, `303`, `307`, and `308` redirects by default. A public HTTPS webhook returning `302 Found -> http://169.254.169.254/latest/meta-data/` sailed right past `validate_webhook_url()` on hop one and struck the cloud metadata endpoint on hop two.
-
-Neither flaw required a smarter generator model. Both surfaced immediately through **separation of duties**:
+Our Chapter 9 case study exposed both failure modes at once: an overstated self-reported test count (`+52` claimed vs. `+46` collected by `pytest`) and a redirect-based SSRF bypass (`urllib.request.urlopen()` following HTTP `3xx` redirects past `validate_webhook_url()`). Neither flaw required a smarter generator model. Both surfaced through **separation of duties**:
 
 | Design dimension | Same-session self-review | Independent evaluator |
 |---|---|---|
@@ -242,7 +237,7 @@ In every single case, **`pytest` exits `0`**. Build four hard defences so green 
 
 ### Defence 1: CI protected-file checks and suppression budgets
 
-Never allow the same agent PR to silently rewrite both production code *and* the rules judging it. Enforce a lightweight CI guard blocking unapproved edits to critical tests, configs, and verification scripts:
+Never allow the same agent PR to quietly rewrite both production code *and* the rules judging it. Enforce a lightweight CI guard blocking unapproved edits to critical tests, configs, and verification scripts:
 
 ```python
 """CI guard: block silent edits to protected test/config files."""
@@ -313,7 +308,7 @@ When you add a managed Postgres adapter for Vercel production, you append `"post
 
 Line coverage proves a line *executed*; it never proves an assertion *cared* what happened. Coding agents excel at emitting 600 lines of tidy tests that hit 98% coverage while asserting almost nothing brittle.
 
-**Mutation testing** — or targeted manual perturbation on high-risk modules — asks the real question: *if I inject a small defect into this line, does at least one test turn red?*
+**Mutation testing** (or targeted manual perturbation on high-risk modules) asks the real question: *if I inject a small defect into this line, does at least one test turn red?*
 
 Before merging any security-sensitive or state-machine PR, test **five deliberate faults** on a scratch branch (or run a mutation runner scoped purely to the changed file):
 
@@ -327,13 +322,7 @@ Every **surviving mutant** exposes a weak verification oracle. Five targeted fau
 
 ### Defence 4: Test real client handlers directly
 
-This is the sharpest testing lesson from Step 2. Look closely at why the redirect-SSRF bug slipped past 89 green tests:
-
-- `WebhookNotificationAdapter` accepts an injectable `transport` callable so unit tests run deterministically offline — ideal ADR-0003 design for testing payload JSON, HMAC-SHA256 signatures, timeouts, non-2xx warnings, and secret hygiene.
-- Meanwhile, `_default_transport()` — the real function production calls — used `urllib.request.urlopen()`. When the agent tested `_default_transport()`, it monkeypatched `urlopen` to return a fake status code.
-- Because `urlopen` itself was mocked away, **nothing in the test suite ever executed Python's real redirect-following policy.**
-
-The fix paired `_NoRedirectHandler` with an unmocked unit test inside `examples/waitlist-app/tests/test_vip_and_webhooks.py`:
+That mock blind spot is the main testing lesson from the Chapter 9 case study. `WebhookNotificationAdapter` took an injectable fake `transport` for fast offline unit tests, and `_default_transport()` was tested by monkeypatching `urlopen`. As a result, **nothing ever executed Python's real redirect-following policy.** The fix paired `_NoRedirectHandler` with one direct, unmocked test inside `tests/test_vip_and_webhooks.py`:
 
 ```python
 def test_no_redirect_handler_blocks_ssrf_redirects() -> None:
@@ -355,7 +344,7 @@ Apply that rule to every outbound client, parser, and database wrapper you ship:
 
 Classic application security relies on **Least Privilege**: grant every process the smallest permissions needed for its job. Autonomous agents require **Least Agency**:
 
-> **Least Agency:** Grant every agent the narrowest autonomy, tool surface, memory scope, network reach, and credential lifetime necessary for *this* task — and require explicit human approval before crossing high-impact or irreversible boundaries.
+> **Least Agency:** Grant every agent the narrowest autonomy, tool surface, memory scope, network reach, and credential lifetime necessary for *this* task, and require explicit human approval before crossing high-impact or irreversible boundaries.
 
 A conventional script follows a fixed code path reviewed once. An agent dynamically chooses tools, files, and arguments from a context window that routinely blends trusted engineering rules with **untrusted text** — issue tickets, PR comments, CI logs, third-party READMEs, and fetched web docs.
 
@@ -386,7 +375,7 @@ Treat every external string entering context as attacker-controllable: public Gi
 Apply three practical defences:
 
 - **Separate control and data planes.** Pin system rules and task scope from trusted committed specs *before* reading untrusted issue text. Wrap untrusted inputs in explicit delimiters labelled strictly as data.
-- **Quarantine untrusted readers.** Triage external issues using a **read-only, zero-secret** step that extracts structured JSON fields (affected route, reproduction steps, expected vs. actual status). Hand only those vetted fields — not raw attacker prose — to the coding agent holding write tools.
+- **Quarantine untrusted readers.** Triage external issues using a **read-only, zero-secret** step that extracts structured JSON fields (affected route, reproduction steps, expected vs. actual status). Hand only those vetted fields (not raw attacker prose) to the coding agent holding write tools.
 - **Block blind writes to persistent memory (`ASI06`).** Never let agents auto-append rules into `AGENTS.md`, shared prompt libraries, or team vector stores without human diff review. Poisoned context outlives the original PR and corrupts every subsequent session silently. Treat edits to `AGENTS.md`, hooks, workflows, and MCP configs as security-sensitive changes.
 
 ### 2. Secret isolation and zero-leakage logging (`LLM02`, `ASI03`, NFR-8)
@@ -417,7 +406,7 @@ subprocess.run(["uv", "run", "pytest", "-q"], env=safe_env, check=True)
 Defend outbound traffic at **both** infrastructure and application layers:
 
 - **Sandbox egress:** deny outbound traffic during normal edit-and-test cycles. Route required package downloads through an allowlisted proxy blocking loopback (`127.0.0.0/8`, `::1`), RFC 1918 private networks, link-local ranges (`169.254.0.0/16`, `fe80::/10`), and cloud metadata endpoints (`169.254.169.254`).
-- **Application SSRF checks (Step 2 pattern):** enforce HTTPS-only (unless explicit local test opt-in), reject missing hostnames and embedded `user:pass@` credentials, resolve DNS and inspect *every* returned address — including **IPv4-mapped IPv6** (`::ffff:127.0.0.1`) and mixed public/private DNS responses — via `_is_disallowed_ip()`. Re-validate inside `send()` before dispatch (recording ADR-0003's residual DNS-rebinding TOCTOU risk for multi-tenant systems that should pin resolved IPs or egress via proxy). Finally, **disable automatic HTTP redirects** using `_NoRedirectHandler(urllib.request.HTTPRedirectHandler)` so a public `301`/`302`/`303`/`307`/`308` cannot pivot to `169.254.169.254`.
+- **Application SSRF checks (Step 2 pattern):** enforce HTTPS-only (unless explicit local test opt-in), reject missing hostnames and embedded `user:pass@` credentials, resolve DNS and inspect *every* returned address, including **IPv4-mapped IPv6** (`::ffff:127.0.0.1`) and mixed public/private DNS responses — via `_is_disallowed_ip()`. Re-validate inside `send()` before dispatch (recording ADR-0003's residual DNS-rebinding TOCTOU risk for multi-tenant systems that should pin resolved IPs or egress via proxy). Finally, **disable automatic HTTP redirects** using `_NoRedirectHandler(urllib.request.HTTPRedirectHandler)` so a public `301`/`302`/`303`/`307`/`308` cannot pivot to `169.254.169.254`.
 - **Improper output handling (`LLM10`):** treat every string generated by an agent or LLM as untrusted input. Never pass it directly into `eval()`, `exec()`, `subprocess.run(..., shell=True)`, string-formatted SQL, or unescaped HTML templates.
 
 ### 4. MCP and skill supply-chain hygiene (`ASI04`)
@@ -446,7 +435,7 @@ Counter comprehension debt with five lightweight team habits:
 
 - **Explain the diff before merge.** On Tier 2 PRs touching security, concurrency, or core seams, the reviewing *human* writes 2–3 sentences explaining how the change works and what could fail. If you cannot explain it, hold the merge.
 - **Keep diff-size budgets tight.** Reject sprawling 1,200-line agent dumps and split the spec into reviewable slices.
-- **Rotate hands-on manual ownership.** Reserve periodic bug fixes, boundary refactors, and spikes for direct human authoring so protocol fluency and debugging intuition stay sharp across the team.
+- **Rotate hands-on manual ownership.** Reserve periodic bug fixes, boundary refactors, and spikes for direct human authoring so protocol fluency and debugging intuition stay clear across the team.
 - **Verify every claim against tool output.** Make checking `pytest`, `git diff --stat`, `ruff`, `mypy`, and `check_drift.py` muscle memory so no one merges on *"52 tests added and all passed!"*.
 - **Run short seam walk-throughs.** Fifteen-minute ADR and adapter walk-throughs keep shared mental models healthy.
 
@@ -458,10 +447,10 @@ Step 2 proved why this matters: the human reviewer caught the redirect-based SSR
 
 Spend 15–20 minutes hardening one active repository you own — pick the single exercise addressing your weakest gap:
 
-1. **Score your harness across all five layers.** Draw a one-page table for Rules & context, Tools & MCP, Sandboxes & isolation, Lifecycle hooks, and Observability & traces. Rate each *None*, *Ad-hoc*, or *Deterministic*. Circle the lowest score and fix one concrete flaw this week — for example, pinning an MCP version, trimming `AGENTS.md` under 150 lines, or updating your run log template to record *unavailable* rather than guessing token counts.
+1. **Score your harness across all five layers.** Draw a one-page table for Rules & context, Tools & MCP, Sandboxes & isolation, Lifecycle hooks, and Observability & traces. Rate each *None*, *Ad-hoc*, or *Deterministic*. Circle the lowest score and fix one concrete flaw this week, for example, pinning an MCP version, trimming `AGENTS.md` under 150 lines, or updating your run log template to record *unavailable* rather than guessing token counts.
 2. **Add a protected-file CI check and suppression scan.** Adapt the Python guard from §11.3 to protect your golden/characterisation test file, linter/type config, and drift check, plus scan added diff lines for bare `# type: ignore`, uncoded `# noqa`, `pytest.mark.skip`, or dropped `pytest --collect-only` counts. Confirm it turns CI red on a throwaway branch by weakening one assertion.
-3. **Run an independent evaluator on one real PR.** Launch a fresh, **read-only** session given *only* the PR diff, relevant spec/NFRs, and the OWASP table from §11.4. Ask it to check client-library defaults (redirects, timeouts, auth, escaping), mocked vs. real boundaries, and any mismatch between PR-summary arithmetic and raw tool output. Compare what it flags against your team's normal review.
-4. **Audit secret isolation and one HTTP client default.** Print the exact env vars exposed inside your local or CI agent runner and strip every credential unnecessary for unit tests. Then inspect one outbound HTTP wrapper for automatic `3xx` redirects, non-public IP checks (including IPv4-mapped IPv6), and secret-safe exception logging — and add one unmocked unit test locking down that client's redirect policy.
+3. **Run an independent evaluator on one real PR.** Launch a fresh, **read-only** session given *only* the PR diff, spec/NFRs, and the §11.4 OWASP table (use a work PR or an `examples/waitlist-app/` branch). Ask it to check client-library defaults, mocked vs. real boundaries, and summary arithmetic against raw tool output.
+4. **Audit secret isolation and one HTTP client default.** Print the exact env vars exposed inside your local or CI agent runner and strip every credential unnecessary for unit tests. Then inspect one outbound HTTP wrapper for automatic `3xx` redirects, non-public IP checks (including IPv4-mapped IPv6), and secret-safe exception logging, and add one unmocked unit test locking down that client's redirect policy.
 
 ---
 

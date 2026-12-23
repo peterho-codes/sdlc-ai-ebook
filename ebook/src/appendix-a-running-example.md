@@ -2,7 +2,7 @@
 
 Every concept in this book is anchored to a single working codebase: the **Event Sign-up & Waitlist Service** under `examples/waitlist-app/`. Rather than inventing a fresh throwaway snippet for every chapter, we built the service once by hand using traditional SDLC artefacts in Part I (`ch03`–`ch08`), then extended it once using an isolated coding agent working strictly from those artefacts in Part II (`ch09`, PR #1).
 
-That structure turns the repository into a controlled comparison. You can inspect every specification, architecture decision record (ADR), Mermaid diagram, Python module, test suite, git tag, and deployment fix — including the mistakes we caught after the agent reported success.
+That structure turns the repository into a controlled comparison. You can inspect every specification, architecture decision record (ADR), Mermaid diagram, Python module, test suite, git tag, and deployment fix, including the mistakes we caught after the agent reported success.
 
 This appendix provides five practical references: an architecture and repository walkthrough (`A.1`), the milestone tag map (`A.2`), a comparison of the human Part I baseline against the agentic Step 2 build (`A.3`), a post-mortem of real failure modes and catches (`A.4`), and local reproduction plus managed Neon Postgres setup (`A.5`–`A.6`).
 
@@ -200,7 +200,7 @@ This was the single most important catch in the entire project.
 
 During code review of `src/waitlist_app/adapters/webhook.py`, the agent's implementation looked textbook: `validate_webhook_url()` rejected non-HTTPS schemes, missing hostnames, embedded credentials (`user:pass@`), `localhost`, `.localhost`, private/loopback/link-local/multicast/reserved/unspecified literal IPs, IPv4-mapped IPv6 addresses (`::ffff:127.0.0.1`), and DNS resolutions pointing to non-public addresses. It even re-validated the URL immediately inside `send()` before opening the socket.
 
-Every offline unit test passed — because tests injected a fake `transport` callable that never executed `urllib.request.urlopen()`.
+Every offline unit test passed, because tests injected a fake `transport` callable that never executed `urllib.request.urlopen()`.
 
 In production, `_default_transport()` used `urllib.request.urlopen()`, whose default opener **automatically follows HTTP `301`, `302`, `303`, `307`, and `308` redirects**. An attacker controlling a legitimately public HTTPS webhook endpoint could answer the initial POST with:
 
@@ -209,7 +209,7 @@ HTTP/1.1 302 Found
 Location: http://169.254.169.254/latest/meta-data/
 ```
 
-The initial URL would sail past `validate_webhook_url()`, and `urllib` would silently issue a second request straight to the cloud metadata endpoint — turning an allowed outbound webhook into a redirect-based SSRF bypass.
+The initial URL would sail past `validate_webhook_url()`, and `urllib` would silently issue a second request straight to the cloud metadata endpoint, turning an allowed outbound webhook into a redirect-based SSRF bypass.
 
 **The fix** (18 lines in `webhook.py`, 15 lines in `test_vip_and_webhooks.py`) replaced `urllib.request.urlopen()` with a module-level opener that refuses all redirects, returning the `3xx` status directly so the adapter logs it as a non-2xx failure:
 
@@ -256,7 +256,7 @@ When the subagent finished `feat/vip-priority-webhooks`, its prose completion me
 - After agent pass: **`89` collected** (`+46`, not `+52`)
 - After human redirect test: **`90` collected** (`+47`)
 
-Why does this matter? Because six missing tests sound harmless on a 46-test PR, yet the exact same habit — trusting a model's self-reported summary — hides skipped test files, silently deleted assertions, or unrun checks on larger migrations. Never copy an agent's counts into a PR description, changelog, or status report without re-reading the runner output.
+Why does this matter? Because six missing tests sound harmless on a 46-test PR, yet the exact same habit (trusting a model's self-reported summary) hides skipped test files, quietly deleted assertions, or unrun checks on larger migrations. Never copy an agent's counts into a PR description, changelog, or status report without re-reading the runner output.
 
 ### 4. Real Vercel monorepo deployment catches
 
@@ -373,6 +373,6 @@ For live customer workloads, swap startup DDL for versioned migrations (e.g. Ale
 
 ## Closing Thought
 
-Treat `examples/waitlist-app/` as a living lab bench rather than museum glass. Check out `ch08`, write your own specification for a small feature — say, event capacity updates or attendee CSV export — tighten `AGENTS.md` with the invariants that matter, run an agent against it, and compare your `git diff --stat`, linter pass, security review catches, and test delta against PR #1.
+Treat `examples/waitlist-app/` as a living lab bench rather than museum glass. Check out `ch08`, write your own specification for a small feature (say, event capacity updates or attendee CSV export) tighten `AGENTS.md` with the invariants that matter, run an agent against it, and compare your `git diff --stat`, linter pass, security review catches, and test delta against PR #1.
 
 The durable edge in agentic software engineering is not finding a cleverer prompt. It is building clean seams, honest telemetry, executable drift checks, and a human review habit that still catches `302 -> http://169.254.169.254/` when every green test says you are safe.

@@ -12,7 +12,7 @@ create-missing = false
 default-theme = "light"
 preferred-dark-theme = "navy"
 git-repository-url = "https://github.com/peterho-codes/sdlc-ai-ebook"
-no-section-label = false
+no-section-label = true
 additional-css = ["theme/custom.css"]
 additional-js = ["theme/callouts.js"]
 

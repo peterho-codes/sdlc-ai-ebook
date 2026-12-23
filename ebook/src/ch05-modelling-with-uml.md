@@ -2,7 +2,7 @@
 
 Most engineering teams keep a graveyard of dead diagrams: an immaculate wiki class chart from a departed architect showing twelve abstract factories nobody wrote, or a cropped whiteboard photo where someone scribbled "wait — what if the client retries?" Developers stopped trusting diagrams not because models fail, but because heavyweight diagrams rot faster than code.
 
-Skipping models altogether just moves the guesswork into production. Without a shared view of **structure** (types and dependencies), **state** (legal lifecycle transitions), and **sequence** (side-effect order), bugs hide between files. A cancelled event still accepts registrations. A retried `POST` fires a second notification or a spurious `409 Conflict`. Two concurrent sign-ups read `active_seats = capacity - 1` and oversell the room. Chapter 4 drew the outer walls with C4 views and ADRs. This chapter steps inside using three pragmatic Unified Modelling Language (UML) views — class, state, and sequence diagrams — committed as plain-text Mermaid files right beside your Python code.
+Skipping models altogether just moves the guesswork into production. Without a shared view of **structure** (types and dependencies), **state** (legal lifecycle transitions), and **sequence** (side-effect order), bugs hide between files. A cancelled event still accepts registrations. A retried `POST` fires a second notification or a spurious `409 Conflict`. Two concurrent sign-ups read `active_seats = capacity - 1` and oversell the room. Chapter 4 drew the outer walls with C4 views and ADRs. This chapter steps inside using three pragmatic Unified Modelling Language (UML) views (class, state, and sequence diagrams) committed as plain-text Mermaid files right beside your Python code.
 
 ---
 
@@ -11,7 +11,7 @@ Skipping models altogether just moves the guesswork into production. Without a s
 Martin Fowler distinguishes three ways teams use UML (Fowler, 2004):
 
 - **Sketch:** rough drawings built to clarify a tricky boundary or explore options, then trimmed or discarded.
-- **Blueprint:** concise specifications detailed enough for a developer — or a coding agent — to implement an interface, transition table, or call order without inventing rules.
+- **Blueprint:** concise specifications detailed enough for a developer (or a coding agent) to implement an interface, transition table, or call order without inventing rules.
 - **Programming language:** attempting to generate an entire codebase from massive visual models.
 
 That third mode collapses under real delivery pressure. Round-trip XML diagrams cost more to maintain than Python itself and wreck pull-request diffs.
@@ -29,7 +29,7 @@ Leave the rest out. Do not draw activity diagrams for plain `if/else` blocks, du
 - **Skip it** for one-off spikes, throwaway prototypes, plain CRUD tables with zero state rules, or private helper refactors contained inside a single module.
 - **Draw and commit it** whenever a feature introduces a multi-step lifecycle, accepts retried writes, crosses an external boundary, enforces dependency inversion between modules, or causes repeated misunderstandings in code review.
 
-Draw a diagram when prose needs three paragraphs — or when one missed arrow causes an outage. A lean repository with three accurate, diffable blueprints beats a sprawling wiki with forty stale ones.
+Draw a diagram when prose needs three paragraphs, or when one missed arrow causes an outage. A lean repository with three accurate, diffable blueprints beats a sprawling wiki with forty stale ones.
 
 ---
 
@@ -250,7 +250,7 @@ sequenceDiagram
 
 Notice the **lexical alignment**: arrows name actual HTTP routes and Python methods (`get_registration_by_idempotency_key`, `count_active_seats`, `save_registration`, `notify`). Reviewers can check the diagram line-by-line against `waitlist_service.py` without decoding vague labels like "Check Dedup".
 
-When you need to document a critical branch without bloating the main sequence file, draw a short `alt` block focused solely on that contract — for example, idempotent replay versus fresh registration:
+When you need to document a critical branch without bloating the main sequence file, draw a short `alt` block focused solely on that contract, for example, idempotent replay versus fresh registration:
 
 ```text
 sequenceDiagram
@@ -270,7 +270,7 @@ sequenceDiagram
     end
 ```
 
-Notice how cleanly that 14-line companion sketch answers the retry question ("does a replay emit a second notification or hit the `409` duplicate-email gate?") without tangling the main sign-up timeline.
+Notice how that 14-line companion sketch answers the retry question ("does a replay emit a second notification or hit the `409` duplicate-email gate?") without tangling the main sign-up timeline.
 
 ### 5.4.2 Walking the Sign-up and Promotion Sequence
 
@@ -289,14 +289,14 @@ Those 39 lines expose three risks that hide inside line-by-line code review:
 - **Check-then-act race windows.** Between `count_active_seats()` returning `capacity - 1` and `save_registration(CONFIRMED)`, a concurrent worker serving `A2` can read the same count and oversell the event. Single-threaded unit tests never trigger it; a sequence diagram highlights the gap visually so each backend picks an honest concurrency boundary:
   - *In-memory adapter:* safe only in single-threaded tests (or guarded with a lock if shared across threads).
   - *SQLite adapter:* write transactions (`BEGIN IMMEDIATE`) serialise concurrent writers against the same file.
-  - *Managed Postgres adapter (production):* lock the parent `events` row with `SELECT ... FOR UPDATE` inside a transaction — or use serialisable isolation with retry — before counting seats and inserting the registration.
+  - *Managed Postgres adapter (production):* lock the parent `events` row with `SELECT ... FOR UPDATE` inside a transaction (or use serialisable isolation with retry) before counting seats and inserting the registration.
   Chapter 7 covers contract and boundary tests across all three backends.
 - **Intentional elision.** `signup-sequence.mmd` omits `get_event()` and `get_active_registration_by_email()` to keep the core lifecycle legible on one screen. Selective omission is healthy — provided you do not mistake a summary diagram for a complete control-flow graph.
 - **Notification ordering and blocking.** `save_registration(A2 -> PROMOTED)` commits *before* `notify(REGISTRATION_PROMOTED, A2)` fires — never email someone a seat before persisting it. Notice also that `REGISTRATION_PROMOTED` fires before `REGISTRATION_CANCELLED`, and both run synchronously; a slow or failing webhook stalls or disrupts the request unless isolated (addressed in Chapter 9).
 
 ### 5.4.4 Sizing Guardrails
 
-Keep sequence diagrams sharp: cap participants at **8–10** (hard ceiling ~12) and length at **~60 lines**. Split separate workflows (`signup-sequence.mmd`, `cancellation-sequence.mmd`) rather than nesting four `alt` blocks. Put actors on the left, orchestration and persistence in the middle, and external side effects on the far right.
+Keep sequence diagrams clear: cap participants at **8–10** (hard ceiling ~12) and length at **~60 lines**. Split separate workflows (`signup-sequence.mmd`, `cancellation-sequence.mmd`) rather than nesting four `alt` blocks. Put actors on the left, orchestration and persistence in the middle, and external side effects on the far right.
 
 ---
 
@@ -328,7 +328,7 @@ diff --git a/diagrams/waitlist-state.mmd b/diagrams/waitlist-state.mmd
 
 Compare that reviewable four-line patch with trying to spot one added arrow inside two 400 KB PNG files on GitHub.
 
-> **Snapshot (2026-12): Pre-rendering Mermaid with `mmdc`.** Rather than shipping runtime JavaScript parsers to readers, `scripts/build_book.py` pre-renders `diagrams/*.mmd` using `@mermaid-js/mermaid-cli` (`mmdc`) into vector SVG (HTML/EPUB) and vector PDF (LaTeX). Current `mmdc` fits PDFs tightly by default — do **not** pass legacy `--pdfFit` or `-f` flags. On Linux CI runners using Ubuntu 24.04 AppArmor sandboxing, set `MMDC_PUPPETEER_CONFIG=.github/puppeteer-config.json` so headless Chromium launches cleanly.
+> **Snapshot (2026-12): Pre-rendering Mermaid with `mmdc`.** Rather than shipping runtime JavaScript parsers to readers, `scripts/build_book.py` pre-renders `diagrams/*.mmd` using `@mermaid-js/mermaid-cli` (`mmdc`) into vector SVG (HTML/EPUB) and vector PDF (LaTeX). Current `mmdc` fits PDFs tightly by default — do **not** pass legacy `--pdfFit` or `-f` flags. On Linux CI runners using Ubuntu 24.04 AppArmor sandboxing, set `MMDC_PUPPETEER_CONFIG=.github/puppeteer-config.json` so headless Chromium launches.
 
 ### 5.5.2 Running-Example Milestone (`ch05`) Walkthrough
 
@@ -367,7 +367,7 @@ Spend 15–20 minutes on an active repository:
 
 ---
 
-> **Agent Bridge:** Plain-text `.mmd` files double as **machine-readable context** that fits cleanly inside a coding agent's prompt window. In **Chapter 9**, `domain-class.mmd` shows an agent exactly which `Protocol` seams exist so it extends `PromotionStrategy` or `NotificationAdapter` without editing `WaitlistService`; `waitlist-state.mmd` stops it from inventing stray states or bypassing `CANCELLED` guards; and `signup-sequence.mmd` locks down idempotency checks and notification ordering before code generation starts. Crucially, **`scripts/check_drift.py`** parses your live Python AST in CI and fails the build whenever an enum member, `Protocol` method, or mirrored `.mmd` file drifts out of sync.
+> **Agent Bridge:** Plain-text `.mmd` files double as **machine-readable context** that fits comfortably inside a coding agent's prompt window. In **Chapter 9**, `domain-class.mmd` shows an agent exactly which `Protocol` seams exist so it extends `PromotionStrategy` or `NotificationAdapter` without editing `WaitlistService`; `waitlist-state.mmd` stops it from inventing stray states or bypassing `CANCELLED` guards; and `signup-sequence.mmd` locks down idempotency checks and notification ordering before code generation starts. Crucially, **`scripts/check_drift.py`** parses your live Python AST in CI and fails the build whenever an enum member, `Protocol` method, or mirrored `.mmd` file drifts out of sync.
 
 ---
 

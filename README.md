@@ -29,7 +29,7 @@ Every artefact built in Part I is reused in Part III — context diagrams, ADRs,
 | **Part I — The Traditional SDLC** | Ch 1–8 | Why software engineering, process models, requirements & NFRs, C4 & ADRs, Mermaid UML, Python design patterns, quality & AppSec baseline, Git/CI/CD & characterisation tests |
 | **Part II — The Bridge** | Ch 9 | Turning diagrams, ADRs, specs, and patterns into executable agent context (`AGENTS.md`, drift checks, spec-driven development) |
 | **Part III — The New SDLC** | Ch 10–13 | Vibe coding vs. agentic engineering, the five-layer harness & factory loop, agent-proof test suites, Least Agency security, the five operational SDLC loops, outcome economics & a 30-day adoption plan |
-| **Appendices** | A–C | Running example built twice (human vs. agent diff & post-mortem), reusable templates, and primary empirical reading list |
+| **Appendices** | A–D | Running example built twice (human vs. agent diff & post-mortem), reusable templates, primary empirical reading list, and concise glossary |
 
 ---
 

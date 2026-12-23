@@ -12,7 +12,7 @@ Writing a program that works once on your laptop is programming. **Software engi
 
 Three pressures drive every practice that follows:
 
-- **Team.** Commercial software is a group effort. Coordination, shared vocabulary, and explicit boundaries are core engineering problems — not management overhead. That is why process (Chapter 2) and version control (Chapter 8) matter as much as algorithms and data structures.
+- **Team.** Commercial software is a group effort. Coordination, shared vocabulary, and explicit boundaries are core engineering problems, not management overhead. That is why process (Chapter 2) and version control (Chapter 8) matter as much as algorithms and data structures.
 - **Changing requirements.** Users discover what they really need only after trying early versions. Markets shift, regulations tighten, and edge cases appear in live traffic. Methods built on frozen specifications routinely fail, which is why iterative delivery and explicit requirement tracking (Chapters 2–3) replaced big-bang hand-offs.
 - **Scale.** Past a few tens of thousands of lines, nobody remembers every invariant or caller. **Decomposition and architecture** (Chapters 4–6) split systems into modules small enough to read, test, and change safely in isolation.
 
@@ -26,7 +26,7 @@ Picture two early-stage teams building the same clinic-scheduling product.
 
 **Team B** spends its first fortnight talking to clinic staff, writing concise use cases and non-functional constraints, sketching module boundaries, and wiring automated checks into CI from day one. Their first demo lands a week after Team A's. By month three, the two teams look nothing alike: new hires ship safely in days, changes stay local to one module, and failing tests catch regressions before customers ever see them.
 
-Neither team is smarter. Team B paid a small, **predictable** cost early to avoid a massive, **unpredictable** one later. Every practice in Part I exists to help your team behave like Team B — and to show honestly when a lighter touch is the smarter trade.
+Neither team is smarter. Team B paid a small, **predictable** cost early to avoid a massive, **unpredictable** one later. Every practice in Part I exists to help your team behave like Team B, and to show honestly when a lighter touch is the smarter trade.
 
 ### Origins and empirical roots
 
@@ -92,7 +92,7 @@ Every project balances **Scope** (features, reliability, security), **Cost** (pe
 
 ## 1.5 How to Read This Book: Reader-Path Guide
 
-One **Python 3.12+** running example threads through the book: the **Event Sign-up & Waitlist Service** (built in Chapters 3–8, extended with agents in Chapters 9–12, walked through in Appendix A). The structure moves cleanly from traditional foundations (Part I) through the hand-off bridge (Part II) into agentic workflows (Part III). Use this guide to calibrate depth for your role:
+One **Python 3.12+** running example threads through the book: the **Event Sign-up & Waitlist Service** (built in Chapters 3–8, extended with agents in Chapters 9–12, walked through in Appendix A). The structure moves from traditional foundations (Part I) through the hand-off bridge (Part II) into agentic workflows (Part III). Use this guide to calibrate depth for your role:
 
 | Chapter | Working Developer | Business / Systems Analyst | Tech Lead |
 |---|---|---|---|
@@ -138,16 +138,16 @@ Take four rules into your next PR: **practise defence in depth** (never rely on 
 
 ## 1.7 Try This
 
-Spend 15–20 minutes applying this chapter to a repo you maintain:
+Spend 15–20 minutes applying this chapter to a repo you maintain, or to `examples/waitlist-app/`:
 
 > **Try this: Trace one bug through mistake → fault → failure.**
-> Pick your last production incident. Write one line each for the *mistake*, *fault*, and *failure*. Name the single check — spec, type hint, test, or review prompt — that would have caught it one stage earlier, and note how to add it in your next PR.
+> Pick your last production incident (or a bug in a course project or `examples/waitlist-app/`). Write one line each for the *mistake*, *fault*, and *failure*. Name the single check (spec, type hint, test, or review prompt) that would have caught it one stage earlier, and note how to add it in your next PR.
 
 > **Try this: Separate essential from accidental complexity.**
 > Open the module everyone dreads editing. List rules forced by the domain (*essential*) beside friction from shortcuts or tangled imports (*accidental*). Isolate one accidental item behind a narrow interface in a single, reversible pull request.
 
 > **Try this: Name your fixed Iron Triangle constraints.**
-> For your current milestone, state which constraint is fixed (Scope, Cost, or Time). If stakeholders lock all three, write a crisp two-option trade-off memo — stating what ships Friday versus what waits — instead of absorbing the gap through crunch.
+> For your current milestone (or a student team sprint), state which constraint is fixed (Scope, Cost, or Time). If stakeholders lock all three, write a two-option trade-off memo stating what ships Friday versus what waits, instead of absorbing the gap through crunch.
 
 > **Try this: Audit one critical path for single points of failure.**
 > Trace one high-stakes write (booking, payment, permission, delete). Ask the Therac-25 question: *what happens if the primary check is bypassed or runs twice concurrently?* If only one layer guards it, log a ticket for a second independent backstop.

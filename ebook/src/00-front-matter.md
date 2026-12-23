@@ -4,7 +4,7 @@
 
 ![From Blueprints to Agents cover](assets/cover.png)
 
-- **Author / Edition:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` *(First Edition — `v1.1.2`)*
+- **Author / Edition:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` *(First Edition — `v1.2.0`)*
 - **Read Online (HTML):** https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Companion Repository:** https://github.com/peterho-codes/sdlc-ai-ebook *(see `examples/waitlist-app/`)*
 - **Run Companion App Locally:** `uv run --directory examples/waitlist-app uvicorn waitlist_app.api.app:app --reload` *(opens `http://127.0.0.1:8000/docs`)*
@@ -25,7 +25,7 @@ Whether you are a **student** who never got the chance to draw them, a **working
 
 ## About This Edition
 
-This book is written for working developers, business and systems analysts, and tech leads who already know how to write or specify software and want two things without academic padding:
+This book is written for **final-year computing students who already know how to code, working developers, business and systems analysts, and tech leads** — as well as fellow lecturers teaching software engineering — who want two things without academic padding:
 
 1. A crisp, practitioner-first refresher on the **core SDLC artefacts** that actually earn their keep — requirements and non-functional requirements (NFRs), context and C4 diagrams, UML in plain-text Mermaid, architectural seams and design patterns, static checks, testing, security baselines, Git workflows, CI/CD, and characterisation tests (**Part I**, Chapters 1–8).
 2. A concrete, empirically grounded guide to **agentic software engineering** — turning those exact Part I artefacts into an agent's context, constraints, and tests (**Part II**, Chapter 9), then designing harnesses, safe loops, code-review practices, outcome metrics, and a 30-day adoption plan (**Part III**, Chapters 10–13).

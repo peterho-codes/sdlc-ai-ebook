@@ -1,14 +1,14 @@
 # 3. Requirements: Stories, Use Cases, Priorities
 
-You can recover cheaply from a poor database choice. Refactor it behind an interface, migrate the rows over a quiet weekend, and move on. You rarely recover cheaply from building the wrong feature for six weeks — or shipping a clean happy path without specifying what happens on a retry, an unauthorised call, or a race for the final seat. The cost is never just wasted code. It is lost schedule, eroded trust, and the incident triggered by a constraint everyone assumed was obvious.
+You can recover cheaply from a poor database choice. Refactor it behind an interface, migrate the rows over a quiet weekend, and move on. You rarely recover cheaply from building the wrong feature for six weeks, or shipping a clean happy path without specifying what happens on a retry, an unauthorised call, or a race for the final seat. The cost is never just wasted code. It is lost schedule, eroded trust, and the incident triggered by a constraint everyone assumed was obvious.
 
-Requirements engineering closes the gap between what stakeholders need and what your team believes they need *before* guesswork hardens into production code. In a traditional SDLC, clear requirements keep humans aligned. In an agentic SDLC, they become the written contract that stops a fast, stateless coding agent from filling every blank with a plausible mistake. Chapters 4 through 8 inherit the precision — or ambiguity — you leave here.
+Requirements engineering closes the gap between what stakeholders need and what your team believes they need *before* guesswork hardens into production code. In a traditional SDLC, clear requirements keep humans aligned. In an agentic SDLC, they become the written contract that stops a fast, stateless coding agent from filling every blank with a plausible mistake. Chapters 4 through 8 inherit the precision (or ambiguity) you leave here.
 
 ---
 
 ## 3.1 What a Requirement Actually Is
 
-A **requirement** is an agreed statement of a stakeholder need: either a **behaviour** the system must exhibit or a **property** it must maintain while doing so. It states *what* must be true and *why* it matters, never *how* to implement it.
+A requirement is an agreed statement of a stakeholder need: either a behaviour the system must exhibit or a property it must maintain while doing so. It states *what* must be true and *why* it matters, never *how* to implement it.
 
 When a stakeholder asks to "add a dropdown" or "cache lookups in Redis," they are handing you a design dressed as a need. Peel back the mechanism to expose the problem underneath: "I need to pick one active event without mistyping its ID," or "check-in stays under 200 ms at peak." Once the need stands on its own, the team can often find a simpler, safer solution.
 
@@ -41,23 +41,23 @@ One habit cuts across all six traps: **log your assumptions explicitly** the mom
 Separate every requirement into one of two families because each is written and verified differently:
 
 - **Functional requirements** state *behaviour*: what the system does for a given input ("cancelling a confirmed seat promotes the earliest waitlisted attendee"). Test them with concrete examples.
-- **Non-functional requirements (NFRs)** — or **quality requirements** — state *properties*: latency, idempotency, auditability, authorisation, and availability.
+- **Non-functional requirements (NFRs)** (or quality requirements) state *properties*: latency, idempotency, auditability, authorisation, and availability.
 
-NFRs fail often because vague prose hides them. Attach a **fit criterion** — a measurable threshold or binary check — to every quality requirement so "done" is settled by a test, never an argument.[^1]
+NFRs fail often because vague prose hides them. Attach a fit criterion (a measurable threshold or binary check) to every quality requirement so "done" is settled by a test, never an argument.[^1]
 
 ---
 
 ## 3.2 User Stories, Acceptance Criteria, and Features
 
-Written formats should match the job. Two structures anchor daily product work: **user stories** for small, discoverable slices, and **system features** for the capabilities grouping them.
+Written formats should match the job. Two structures anchor daily product work: user stories for small, discoverable slices, and system features for the capabilities grouping them.
 
 ### User stories and the Connextra format
 
-A **user story** captures a need concisely enough to spark discussion rather than pretend every detail is settled. The Connextra template[^2] is:
+A user story captures a need concisely enough to spark discussion rather than pretend every detail is settled. The Connextra template[^2] is:
 
 > **As a** *\<role\>*, **I want** *\<capability\>*, **so that** *\<benefit\>*.
 
-The **role** names who benefits; the **capability** names observable behaviour; the **so that** clause captures the *why*. When a benefit merely repeats the capability ("so that I can click cancel"), you have not found the goal yet — investigate further or cut the card.
+The role names who benefits; the capability names observable behaviour; the so that clause captures the *why*. When a benefit merely repeats the capability ("so that I can click cancel"), you have not found the goal yet — investigate further or cut the card.
 
 Ron Jeffries framed healthy stories as three C's: **Card** (the reminder), **Conversation** (the discussion exposing edge cases), and **Confirmation** (acceptance criteria proving completion).[^3] Skip the second and third and you only trade a long bad spec for a short bad one.
 
@@ -76,7 +76,7 @@ Run each card through Bill Wake's **INVEST** diagnostic before pulling it into a
 
 INVEST is a diagnostic, not a gate: an untestable story flags ambiguity; an oversized one hides multiple decisions.
 
-One warning catches real-world friction early: never treat a technical refactor as a user story just to squeeze it onto the sprint board. "Extract `EventRepository`" delivers real engineering value — swapping SQLite locally for Postgres on Vercel — yet no attendee asked for it. Track pure enablers honestly as engineering tasks linked to the risk or NFR they unlock.
+One warning catches real-world friction early: never treat a technical refactor as a user story just to squeeze it onto the sprint board. "Extract `EventRepository`" delivers real engineering value (swapping SQLite locally for Postgres on Vercel) yet no attendee asked for it. Track pure enablers honestly as engineering tasks linked to the risk or NFR they unlock.
 
 ### Given / When / Then acceptance criteria
 
@@ -99,16 +99,16 @@ Feature: Event registration and waitlist overflow
     Then the request is rejected with status 409
 ```
 
-Keep scenarios declarative, use domain terms (`OPEN`, `FULL`, `CONFIRMED`), keep one `When` per scenario, and cover both happy path and sharp edge cases. Clean scenarios map straight to automated tests (Chapter 7), becoming **executable specifications**.
+Keep scenarios declarative, use domain terms (`OPEN`, `FULL`, `CONFIRMED`), keep one `When` per scenario, and cover both happy path and clear edge cases. Clean scenarios map straight to automated tests (Chapter 7), becoming executable specifications.
 
 ### System features and story limits
 
-A **system feature** groups related stories into a user-meaningful capability ("waitlist management"). Keep features user-facing, independently valuable, decomposable into INVEST stories, and tied to a stakeholder goal. Hold both levels: features for roadmaps, stories for weekly commits.
+A system feature groups related stories into a user-meaningful capability ("waitlist management"). Keep features user-facing, independently valuable, decomposable into INVEST stories, and tied to a stakeholder goal. Hold both levels: features for roadmaps, stories for weekly commits.
 
 Still, stories are not universal. Three kinds of requirement outgrow `As a... I want... so that...`:
 
 - **Cross-cutting NFRs.** "All SQL is parameterised" and "`401` on missing keys" span every endpoint; isolate them as dedicated NFR rows (§3.5).
-- **Branching multi-step flows.** Retries, status transitions, and conflict errors overflow a card; write **use cases** (§3.4).
+- **Branching multi-step flows.** Retries, status transitions, and conflict errors overflow a card; write use cases (§3.4).
 - **Regulatory or contractual precision.** Legally binding wording demands explicit specs and sign-off.
 
 ---
@@ -117,7 +117,7 @@ Still, stories are not universal. Three kinds of requirement outgrow `As a... I 
 
 A tidy backlog still leaves the Monday-morning question: when demand beats capacity, what ships first? Without explicit prioritisation, everything feels urgent, dates slip silently, and cosmetic polish crowds out essential checks.
 
-**MoSCoW** — from the DSDM agile framework[^7] — sorts scope into four blunt buckets (the lowercase *o*'s only make it pronounceable):
+**MoSCoW** (from the DSDM agile framework[^7]) sorts scope into four blunt buckets (the lowercase *o*'s only make it pronounceable):
 
 | Bucket | Meaning | If it slips |
 |---|---|---|
@@ -126,7 +126,7 @@ A tidy backlog still leaves the Monday-morning question: when demand beats capac
 | **Could have** | Useful polish at modest cost. | Cut first — your **scope buffer**. |
 | **Won't have (this time)** | Explicitly out of scope for this release. | Stops silent scope creep. |
 
-DSDM recommends capping **Must** work at roughly **60%** of capacity.[^7] That margin is shock absorption: if every item is **Must**, the first surprise breaks the release promise. Holding real **Should** and **Could** headroom lets you protect dates and quality together. Recording **Won't have (this time)** explicitly ("payment processing, recurring events, multi-tenant SSO") prevents rejected requests from returning disguised next sprint — and stops coding agents from gold-plating out-of-scope features.
+DSDM recommends capping **Must** work at roughly **60%** of capacity.[^7] That margin is shock absorption: if every item is **Must**, the first surprise breaks the release promise. Holding real **Should** and **Could** headroom lets you protect dates and quality together. Recording **Won't have (this time)** explicitly ("payment processing, recurring events, multi-tenant SSO") prevents rejected requests from returning disguised next sprint, and stops coding agents from gold-plating out-of-scope features.
 
 > **Principle.** Prioritisation is only real when it hurts. If nothing appealing moves to **Should**, **Could**, or **Won't**, you have written a wish list, not a plan.
 
@@ -134,13 +134,13 @@ DSDM recommends capping **Must** work at roughly **60%** of capacity.[^7] That m
 
 ## 3.4 Use Cases: Actors, Flows, and Failure Guarantees
 
-A story states *that* an attendee wants a seat; building it immediately raises twenty questions about statuses, duplicate emails, retries, and ownership. A **use case** answers them by narrating one complete goal from trigger to outcome — including failure modes — in plain domain language.[^8]
+A story states *that* an attendee wants a seat; building it immediately raises twenty questions about statuses, duplicate emails, retries, and ownership. A use case answers them by narrating one complete goal from trigger to outcome (including failure modes) in plain domain language.[^8]
 
 ### 3.4.1 Actors and goals draw the boundary
 
-An **actor** is any external role interacting across the system boundary. Model **roles, not individuals** (the same person uses an `organiser` key to open an event and acts as an `attendee` elsewhere), and separate **primary actors** (who initiate a goal of their own) from **supporting actors** (external systems called to finish the work, such as a webhook endpoint).
+An actor is any external role interacting across the system boundary. Model **roles, not individuals** (the same person uses an `organiser` key to open an event and acts as an `attendee` elsewhere), and separate primary actors (who initiate a goal of their own) from supporting actors (external systems called to finish the work, such as a webhook endpoint).
 
-State **goals** as real-world outcomes ("register for an event"), never UI clicks ("press Sign Up"), so requirements survive interface redesigns. Draft a one-page **actor–goal table** before writing prose:
+State goals as real-world outcomes ("register for an event"), never UI clicks ("press Sign Up"), so requirements survive interface redesigns. Draft a one-page **actor–goal table** before writing prose:
 
 | Primary actor | Goal (use case) |
 |---|---|
@@ -151,9 +151,9 @@ State **goals** as real-world outcomes ("register for an event"), never UI click
 
 ### 3.4.2 Basic flows at the boundary level
 
-A **basic flow** (main success scenario) records the shortest optimistic path assuming valid input, working dependencies, and available seats. Write it first so every later exception has a numbered step to branch from.
+A basic flow (main success scenario) records the shortest optimistic path assuming valid input, working dependencies, and available seats. Write it first so every later exception has a numbered step to branch from.
 
-Hold each step at the **observable boundary level** — free of internals:
+Hold each step at the observable boundary level — free of internals:
 
 - *Too vague:* "The attendee signs up." (Untestable.)
 - *Too concrete:* "FastAPI validates via Pydantic and runs `INSERT` under `BEGIN IMMEDIATE`." (Design, not requirement; blocks swapping SQLite for Postgres.)
@@ -163,7 +163,7 @@ Hold each step at the **observable boundary level** — free of internals:
 
 Production incidents live off the happy path. **Alternative flows** put failure handling on the record using three narrow structures:
 
-- **Specific alternative flows** branch at one numbered step under a stated condition, handle it, and either exit or name a **resumption point** in the basic flow. For instance, in `UC-2`, checking an existing `email` branches at step 3, returns `409`, and stops.
+- **Specific alternative flows** branch at one numbered step under a stated condition, handle it, and either exit or name a resumption point in the basic flow. For instance, in `UC-2`, checking an existing `email` branches at step 3, returns `409`, and stops.
 - **Extension points** mark a named hook where optional, separable behaviour may attach without cluttering the core narrative. Waitlist notification delivery or VIP promotion scoring fit cleanly as extensions rather than nested `if` blocks inside a booking flow.
 - **Bounded alternative flows** apply across a *range* of steps (timeouts, network drops, lost connections across steps 2–5) so you state rollback behaviour once instead of copying it five times.
 
@@ -179,11 +179,11 @@ A consistent template ensures you never omit preconditions or failure outcomes:[
 - **Main flow** — 3–10 numbered boundary-level steps (split if longer).
 - **Exceptions / Alternative flows** — step-anchored deviations and exact responses.
 - **Postconditions (on success)** — guaranteed new state.
-- **Postconditions (on failure)** — the **failure guarantee**: what must remain uncorrupted when a step fails.
+- **Postconditions (on failure)** — the failure guarantee: what must remain uncorrupted when a step fails.
 
-Failure guarantees earn the highest return. "On a `409` duplicate email or rejected replay, no seat is consumed and no duplicate notification fires" tells developers where transaction boundaries belong and tells testers exactly what invariant to assert under fault injection. Whenever a state-changing endpoint touches seats, money, or permissions, ask *what must stay untouched when step 4 explodes?* — and write that answer down.
+Failure guarantees earn the highest return. "On a `409` duplicate email or rejected replay, no seat is consumed and no duplicate notification fires" tells developers where transaction boundaries belong and tells testers exactly what invariant to assert under fault injection. Whenever a state-changing endpoint touches seats, money, or permissions, ask *what must stay untouched when step 4 explodes?*, and write that answer down.
 
-Draft use cases in **three passes**: (1) lock the actor–goal table, (2) stabilise the basic flow, and (3) walk every step asking *"what else can go wrong?"* to fill alternatives and postconditions. Writing exceptions before the spine settles just creates renumbering churn.
+Draft use cases in three passes: (1) lock the actor–goal table, (2) stabilise the basic flow, and (3) walk every step asking *"what else can go wrong?"* to fill alternatives and postconditions. Writing exceptions before the spine settles just creates renumbering churn.
 
 | Pass | Deliverable | Why this order matters |
 |---|---|---|
@@ -204,7 +204,7 @@ Treat it as a **map of goals, never a flowchart**. Sequence arrows, loops, and b
 
 ## 3.5 Non-Functional Requirements: The First Constraints to Break
 
-Inspect any pull request written under deadline pressure — by a hurried developer *or* a coding agent — and see what survives. The happy path almost always works. What silently vanishes are the **NFRs**: missing `Idempotency-Key` checks that double-book retries, bare `"ok"` logs with no transition record, missing `403` role guards letting attendees cancel events, or blocking outbound calls wedged inside write endpoints.
+Inspect any pull request written under deadline pressure (by a hurried developer *or* a coding agent) and see what survives. The happy path almost always works. What quietly vanishes are the **NFRs**: missing `Idempotency-Key` checks that double-book retries, bare `"ok"` logs with no transition record, missing `403` role guards letting attendees cancel events, or blocking outbound calls wedged inside write endpoints.
 
 Unstated NFRs break first for both humans and agents for three reasons:
 
@@ -216,25 +216,21 @@ Promote critical NFRs into numbered specification rows with fit criteria and nam
 
 ### Latency
 
-Specify **three facts, never an adjective**: **percentile**, **threshold**, and **operating boundary**. *"Single registration and cancellation endpoints target p95 < 200 ms under warm serverless execution (excluding cold start and external webhook latency)"* is measurable and honest. Naming exclusions stops benchmarks from chasing noise and forces slow webhooks off the synchronous write path.
+Specify **three facts, never an adjective**: percentile, threshold, and operating boundary. *"Single registration and cancellation endpoints target p95 < 200 ms under warm serverless execution (excluding cold start and external webhook latency)"* is measurable and honest. Naming exclusions stops benchmarks from chasing noise and forces slow webhooks off the synchronous write path.
 
 ### Idempotency
 
-Networks drop responses after servers commit writes; clients retry automatically. Define the exact **idempotency contract**: endpoint, header (`Idempotency-Key`), uniqueness scope (per event), and replay outcome — return the stored registration verbatim *without* consuming another seat or re-firing notifications. State **ordering** explicitly: check `Idempotency-Key` *before* duplicate `email`, or legitimate retries wrongly fail with `409`.
+Networks drop responses after servers commit writes; clients retry automatically. Define the exact idempotency contract: endpoint, header (`Idempotency-Key`), uniqueness scope (per event), and replay outcome — return the stored registration verbatim *without* consuming another seat or re-firing notifications. State ordering explicitly: check `Idempotency-Key` *before* duplicate `email`, or legitimate retries wrongly fail with `409`.
 
 ### Auditability
 
-When a booking vanishes or a waitlist jumps order, unstructured `"done"` strings tell support nothing. Require structured event records capturing `event_id`, `registration_id`, timestamp, and event type (such as `REGISTRATION_PROMOTED` or `EVENT_CANCELLED`) — and forbid API keys, tokens, or secrets in payloads and warning logs. Early audit requirements naturally motivate clean observer seams (Chapter 6).
+When a booking vanishes or a waitlist jumps order, unstructured `"done"` strings tell support nothing. Require structured event records capturing `event_id`, `registration_id`, timestamp, and event type (such as `REGISTRATION_PROMOTED` or `EVENT_CANCELLED`), and forbid API keys, tokens, or secrets in payloads and warning logs. Early audit requirements naturally motivate clean observer seams (Chapter 6).
 
 ### Authorisation
 
 Cooperative stories never ask to reject unauthorised callers; invert the question deliberately. Specify:
 
-- **`401` vs. `403`:** missing or invalid credentials return `401 Unauthorized`; valid credentials lacking role permission return `403 Forbidden`.
-- **Constant-time verification:** compare secrets with `hmac.compare_digest` rather than `==`.
-- **Server-side enforcement:** check roles on *every* protected endpoint, never only in the UI.
-- **Parameterised SQL:** eliminate injection at the persistence seam.
-
+- **`401` vs. `403`:** missing or invalid credentials return `401 Unauthorized`; valid credentials lacking role permission return `403 Forbidden`.- **Constant-time verification:** compare secrets with `hmac.compare_digest` rather than `==`.- **Server-side enforcement:** check roles on *every* protected endpoint, never only in the UI.- **Parameterised SQL:** eliminate injection at the persistence seam.
 Stating all four explicitly puts security into commit one instead of a rushed post-launch pass. Chapter 7 expands this into a full application-security baseline.
 
 | NFR category | Vague ask (fails) | Testable fit criterion | First failure mode if omitted |
@@ -273,11 +269,7 @@ Across this book we build the **Event Sign-up & Waitlist Service** under `exampl
 
 ### 1. User Stories
 
-- **US-1 (Organiser):** As an event organiser, I want to create an event with a fixed seat capacity and open it for registration so that attendees can book seats without overbooking.
-- **US-2 (Attendee):** As an attendee, I want to register for an open event — and automatically join a waitlist if it is full — so that I do not lose my place when seats fill up.
-- **US-3 (Attendee):** As an attendee, I want to cancel my confirmed registration so that the earliest waitlisted attendee is automatically promoted into my seat.
-- **US-4 (Organiser):** As an organiser, I want to cancel an event so that no further registrations are accepted and all active attendees are notified.
-
+- **US-1 (Organiser):** As an event organiser, I want to create an event with a fixed seat capacity and open it for registration so that attendees can book seats without overbooking.- **US-2 (Attendee):** As an attendee, I want to register for an open event (and automatically join a waitlist if it is full) so that I do not lose my place when seats fill up.- **US-3 (Attendee):** As an attendee, I want to cancel my confirmed registration so that the earliest waitlisted attendee is automatically promoted into my seat.- **US-4 (Organiser):** As an organiser, I want to cancel an event so that no further registrations are accepted and all active attendees are notified.
 ### 2. MoSCoW Prioritisation
 
 | Priority | Capability | Mapped Story |
@@ -296,9 +288,7 @@ Across this book we build the **Event Sign-up & Waitlist Service** under `exampl
 
 #### UC-1: Create and Open Event
 
-- **Primary actor:** Organiser
-- **Preconditions:** Authenticated with `organiser` API key.
-- **Main flow:**
+- **Primary actor:** Organiser- **Preconditions:** Authenticated with `organiser` API key.- **Main flow:**
   1. Organiser submits event title and `capacity` (integer >= 1).
   2. Service creates event in `DRAFT` status.
   3. Organiser opens the event; status transitions `DRAFT → OPEN`.
@@ -308,9 +298,7 @@ Across this book we build the **Event Sign-up & Waitlist Service** under `exampl
 
 #### UC-2: Register for Event / Join Waitlist
 
-- **Primary actor:** Attendee (or Organiser)
-- **Preconditions:** Event exists and is in `OPEN` or `FULL` status.
-- **Main flow:**
+- **Primary actor:** Attendee (or Organiser)- **Preconditions:** Event exists and is in `OPEN` or `FULL` status.- **Main flow:**
   1. Caller submits `attendee_name`, `email`, optional `tier` (`STANDARD` / `VIP`), and optional `Idempotency-Key` header.
   2. If `Idempotency-Key` already exists for this event, return the existing registration verbatim (no duplicate seat consumed, no duplicate notification).
   3. If `email` already has an active (`CONFIRMED`, `WAITLISTED`, or `PROMOTED`) registration for this event, reject with conflict (`409`).
@@ -325,9 +313,7 @@ Notice step 2 runs *before* step 3: `Idempotency-Key` replay must precede duplic
 
 #### UC-3: Cancel Registration and Auto-Promote
 
-- **Primary actor:** Attendee (or Organiser)
-- **Preconditions:** Registration exists for the event and is not already `CANCELLED`.
-- **Main flow:**
+- **Primary actor:** Attendee (or Organiser)- **Preconditions:** Registration exists for the event and is not already `CANCELLED`.- **Main flow:**
   1. Mark registration status as `CANCELLED`.
   2. If the cancelled registration held a seat (`CONFIRMED` or `PROMOTED`), ask the configured `PromotionStrategy` to choose the next `WAITLISTED` registration (FIFO in v1).
   3. If a waitlisted candidate exists, transition it `WAITLISTED → PROMOTED` and emit a `REGISTRATION_PROMOTED` notification.
@@ -339,9 +325,7 @@ Notice step 2 runs *before* step 3: `Idempotency-Key` replay must precede duplic
 
 #### UC-4: Cancel Event
 
-- **Primary actor:** Organiser
-- **Preconditions:** Authenticated with `organiser` API key; event is not already `CANCELLED`.
-- **Main flow:**
+- **Primary actor:** Organiser- **Preconditions:** Authenticated with `organiser` API key; event is not already `CANCELLED`.- **Main flow:**
   1. Transition event status to `CANCELLED`.
   2. Emit `EVENT_CANCELLED` notification.
 - **Exceptions:**
@@ -376,15 +360,15 @@ Notice step 2 runs *before* step 3: `Idempotency-Key` replay must precede duplic
 
 Spend 15–20 minutes tightening one active service in your repository:
 
-> **Try this 1 — Rescue one vague story.** Rewrite one backlog ticket in Connextra format, verify its `so that` clause names a real benefit, run **INVEST**, and attach two `Given`/`When`/`Then` scenarios (happy path plus one sharp edge case).
+> **Try this 1 — Rescue one vague story.** Rewrite one backlog ticket in Connextra format, verify its `so that` clause names a real benefit, run **INVEST**, and attach two `Given`/`When`/`Then` scenarios (happy path plus one clear edge case).
 
 > **Try this 2 — Fence scope with MoSCoW.** Tag every item in your next milestone **Must**, **Should**, **Could**, or **Won't (this time)**. Trim **Must** items towards 60% of capacity and record at least two tempting **Won't** exclusions in writing.
 
 > **Try this 3 — Write one failure guarantee.** For your riskiest state-changing endpoint, list preconditions, a boundary-level main flow, three exceptions, and one **Postcondition (on failure)** invariant that must hold mid-flight.
 
-> **Try this 4 — Add the four missing NFRs.** Write a four-row table in `docs/specs/` for **latency**, **idempotency**, **auditability**, and **authorisation** — each with a fit criterion and its verification check — and flag every blank cell.
+> **Try this 4 — Add the four missing NFRs.** Write a four-row table in `docs/specs/` for **latency**, **idempotency**, **auditability**, and **authorisation** (each with a fit criterion and its verification check) and flag every blank cell.
 
-> **Agent Bridge:** These artefacts — `US-1`..`US-4`, the MoSCoW boundary, `UC-1`..`UC-4` with explicit ordering and failure guarantees, `NFR-1`..`NFR-4` with fit criteria, and the traceability matrix — feed directly into **spec-driven development** in Chapter 9. Where a bare prompt leaves a coding agent guessing at duplicate emails, retry keys, `403` checks, and audit records, `docs/specs/event-signup-waitlist.md` hands it sharp task boundaries and acceptance-test oracles that human reviewers and CI gates can verify deterministically before merge.
+> **Agent Bridge:** These artefacts — `US-1`..`US-4`, the MoSCoW boundary, `UC-1`..`UC-4` with explicit ordering and failure guarantees, `NFR-1`..`NFR-4` with fit criteria, and the traceability matrix — feed directly into **spec-driven development** in Chapter 9. Where a bare prompt leaves a coding agent guessing at duplicate emails, retry keys, `403` checks, and audit records, `docs/specs/event-signup-waitlist.md` hands it clear task boundaries and acceptance-test oracles that human reviewers and CI gates can verify deterministically before merge.
 
 ---
 

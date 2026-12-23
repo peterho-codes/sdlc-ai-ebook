@@ -25,17 +25,17 @@ A typical Python service uses four layers:
 
 A practical rule avoids both extremes: **enforce strictness across I/O boundaries** (never let presentation or domain import database drivers or HTTP clients directly), and **stay pragmatic inside pure in-process layers** where a pass-through method adds zero transformation or validation.
 
-**Trade-offs.** You buy **substitutability** (swap SQLite for Postgres or an in-memory fake without editing domain rules), **separation of concerns**, and a shared mental model — new engineers immediately know where code belongs. You pay **indirection** and tiny call overhead, usually microseconds next to network and database I/O. Flatten layers deliberately only inside measured hot loops such as tight parsing or numerical kernels. Remember too that layering says nothing about deployment topology: a cleanly layered monolith is still one deployable unit.
+**Trade-offs.** You buy **substitutability** (swap SQLite for Postgres or an in-memory fake without editing domain rules), **separation of concerns**, and a shared mental model — new engineers immediately know where code belongs. You pay **indirection** and tiny call overhead, usually microseconds next to network and database I/O. Flatten layers deliberately only inside measured hot loops such as tight parsing or numerical kernels. Remember too that layering says nothing about deployment topology: a layered monolith is still one deployable unit.
 
 ### 6.1.2 Shared Data and the Observer Pattern
 
 Two compact building blocks recur inside larger architectures.
 
-**Shared data.** When several components read and write the same record, duplicating copies breeds synchronisation bugs. The **shared-data pattern** places one authoritative store — typically a relational database — at the hub so accessors coordinate through it instead of calling each other. You gain consistency and centralised constraints, but the store becomes a **coupling magnet** and **bottleneck**: a breaking schema change can ripple into every consumer. Section 6.2.3 wraps that hub behind a Repository seam.
+**Shared data.** When several components read and write the same record, duplicating copies breeds synchronisation bugs. The **shared-data pattern** places one authoritative store (typically a relational database) at the hub so accessors coordinate through it instead of calling each other. You gain consistency and centralised constraints, but the store becomes a **coupling magnet** and **bottleneck**: a breaking schema change can ripple into every consumer. Section 6.2.3 wraps that hub behind a Repository seam.
 
 **Observer.** Suppose promoting a waitlisted attendee must trigger an audit log, a signed webhook, and a metrics counter. Having the core service import each destination directly reverses the dependency: core logic now depends on peripheral reactions.
 
-The **observer pattern** inverts that arrow. The **subject** holds subscribers matching a uniform contract and notifies them on change without knowing concrete types. In Python 3.12, `typing.Protocol` expresses it cleanly:
+The **observer pattern** inverts that arrow. The **subject** holds subscribers matching a uniform contract and notifies them on change without knowing concrete types. In Python 3.12, `typing.Protocol` expresses it:
 
 ```python
 from __future__ import annotations
@@ -79,7 +79,7 @@ class WaitingRoomDisplay:
 
 **Trade-offs.** You gain **loose coupling** and **open-ended extensibility** — registering a new audit logger or webhook emitter leaves the subject untouched. You pay **traceability**: reading `set_status()` no longer reveals every side effect, because reactions are wired at runtime elsewhere. Three classic bugs follow:
 
-- **Notification ordering:** observers that silently assume listener A runs before listener B break when registration order changes.
+- **Notification ordering:** observers that quietly assume listener A runs before listener B break when registration order changes.
 - **Cascades and cycles:** observer A mutates the subject, triggering observer B, which mutates the subject again in an infinite loop.
 - **Lapsed listeners:** short-lived subscribers that register on a long-lived subject and forget to unsubscribe pin objects in memory forever. Pair `subscribe()` with an explicit `unsubscribe()` (or scoped lifetime) whenever observers are created dynamically.
 
@@ -139,7 +139,7 @@ def open_event(event_id: str, svc: WaitlistService) -> EventResponse:
 
 ### 6.1.4 Client-Server, Test Servers, and Brokers
 
-Across machines, **client-server** assigns one role — the **server** — to own authoritative state and enforce security and consistency. Many **clients** send requests over a published **protocol**. Your key dial is client thickness: **thin clients** centralise rules and upgrades but require connectivity; **thick clients** work offline and offload servers but complicate version skew and synchronisation. Servers gain central control yet become **bottlenecks** and **single points of failure**, solved in production by stateless replication behind load balancers.
+Across machines, **client-server** assigns one role (the **server**) to own authoritative state and enforce security and consistency. Many **clients** send requests over a published **protocol**. Your key dial is client thickness: **thin clients** centralise rules and upgrades but require connectivity; **thick clients** work offline and offload servers but complicate version skew and synchronisation. Servers gain central control yet become **bottlenecks** and **single points of failure**, solved in production by stateless replication behind load balancers.
 
 **Deploying test servers.** Because clients depend only on the protocol, tests can point at local **test servers** (stubs or fakes). Real upstream APIs are slow, flaky, billed per request, and almost impossible to coax into returning `500` errors, rate limits, malformed JSON, or three-second timeouts on demand. Pointing a client at a loopback stub exercises fallback and retry logic deterministically in milliseconds. Remember the fidelity trade-off: fakes validate only the assumptions you *remembered* to encode. If the real API changes a field name or switches an error body shape, your stub keeps passing green while production fails. Pair fast stub-based tests with a small layer of real integration tests (Chapter 7). Also inspect Python standard-library HTTP defaults explicitly — set timeouts and disable unexpected redirect following so stub tests do not mask SSRF vulnerabilities (Chapter 7).
 
@@ -211,7 +211,7 @@ For a single-method seam with no state, a `Callable` alias is often leaner than 
 
 ### 6.2.1 Strategy
 
-**Problem.** A workflow step — discount pricing, waitlist promotion, retry backoff — varies by tier or configuration. Embedding `if/elif` chains inside core orchestration forces policy edits to touch critical workflow code.
+**Problem.** A workflow step (discount pricing, waitlist promotion, retry backoff) varies by tier or configuration. Embedding `if/elif` chains inside core orchestration forces policy edits to touch critical workflow code.
 
 **Python shape.** Put the varying rule behind a `Protocol` (or `Callable`) and inject it:
 
@@ -279,7 +279,7 @@ def create_discount_policy() -> DiscountPolicy:
     raise ValueError(f"Unsupported DISCOUNT_MODE '{mode}'.")
 ```
 
-Fail loudly with `ValueError` on unknown values instead of silently falling back in production. Separating *wiring* from *use* also transforms your test suite: instead of monkeypatching environment variables globally, tests simply construct `WaitlistService(repository=InMemoryEventRepository())` directly in parallel with zero cross-test state leaks.
+Fail loudly with `ValueError` on unknown values instead of quietly falling back in production. Separating *wiring* from *use* also transforms your test suite: instead of monkeypatching environment variables globally, tests simply construct `WaitlistService(repository=InMemoryEventRepository())` directly in parallel with zero cross-test state leaks.
 
 **Pays off:** multiple deployment environments (local, CI, production) or clean test overrides. **Premature:** abstract-factory class trees or YAML plug-in loaders for three concrete options.
 
@@ -321,7 +321,7 @@ class LegacyMailerAdapter:
         self._mailer.dispatch_raw(self._ops_email, "Service alert", message)
 ```
 
-Notice that `LegacyMailerAdapter` also acts as an **anti-corruption layer**: vendor parameter names, return conventions, and failure handling stop cleanly at the boundary rather than bleeding across domain modules.
+Notice that `LegacyMailerAdapter` also acts as an **anti-corruption layer**: vendor parameter names, return conventions, and failure handling stop at the boundary rather than bleeding across domain modules.
 
 **Pays off:** any external network call, paid API, or awkward SDK you need to swap, stub, or harden with timeouts, signing, and redaction. **Premature:** wrapping Python stdlib utilities (`json`, `pathlib`, `datetime`) or stable internal dataclasses.
 

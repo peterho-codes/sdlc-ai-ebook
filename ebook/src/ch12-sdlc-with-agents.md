@@ -2,9 +2,9 @@
 
 Hand an autonomous coding agent to a team with vague tickets, stale architecture docs, patchy tests, and manual deploys, and you will not fix the dysfunction — you will amplify it. Pull requests arrive faster, reviewers fall behind, shallow tests mask silent regressions, and production incidents trace back to choices nobody remembers approving.
 
-Google's **DORA** research — both its 2024 report and the **2025 *State of AI-Assisted Software Development* report** — documents this exact pattern. AI acts as an **amplifier**, not a corrective: strong teams with fast feedback loops and decoupled architecture gain leverage; struggling teams accelerate existing bottlenecks. DORA's 2025 data shows a sharp split: AI adoption correlates **positively with delivery throughput**, yet keeps a **negative relationship with delivery stability** wherever automated tests, small batches, and loosely coupled architecture are missing.
+Google's **DORA** research — both its 2024 report and the **2025 *State of AI-Assisted Software Development* report** — documents this exact pattern. AI acts as an **amplifier**, not a corrective: strong teams with fast feedback loops and decoupled architecture gain leverage; struggling teams accelerate existing bottlenecks. DORA's 2025 data shows a clear split: AI adoption correlates **positively with delivery throughput**, yet keeps a **negative relationship with delivery stability** wherever automated tests, small batches, and loosely coupled architecture are missing.
 
-Textbooks often respond by listing eight linear phases — planning, requirements, analysis, design, implementation, testing, deployment, maintenance — and bolting "use AI here" onto each line. That misses how agentic work behaves. When an agent drafts an adapter in three minutes, those boundaries compress into interlocking loops connected by repository artefacts. Drawing conceptually on Osmani, Saboo, and Kartakis, *The New SDLC with Vibe Coding* (Google, May 2026) — shifting from linear hand-offs and unguided prompting towards disciplined human–agent loops — this chapter maps day-to-day delivery onto **five operational loops**, each reusing the Part I artefacts directly.
+Textbooks often respond by listing eight linear phases — planning, requirements, analysis, design, implementation, testing, deployment, maintenance, and bolting "use AI here" onto each line. That misses how agentic work behaves. When an agent drafts an adapter in three minutes, those boundaries compress into interlocking loops connected by repository artefacts. Drawing conceptually on Osmani, Saboo, and Kartakis, *The New SDLC with Vibe Coding* (Google, May 2026) — shifting from linear hand-offs and unguided prompting towards disciplined human–agent loops — this chapter maps day-to-day delivery onto **five operational loops**, each reusing the Part I artefacts directly.
 
 ![Five Operational Agentic SDLC Loops](assets/diagrams/sdlc-five-loops.svg)
 
@@ -40,9 +40,9 @@ Push the interview across five defect classes that one-line tickets almost alway
 
 In our running example's `docs/specs/vip-priority-and-webhooks.md`, those exact checks produced `UC-5` (VIP promotion), `UC-6` (outbound webhooks), and four testable NFRs: `NFR-5` (SSRF validation), `NFR-6` (HMAC-SHA256 signing), `NFR-7` (bounded timeout, fail-open delivery), and `NFR-8` (no secret values in logs or errors).
 
-A reusable read-only prompt gets the interview moving cleanly:
+A reusable read-only prompt gets the interview moving:
 
-> *"Read `AGENTS.md`, `docs/diagrams/waitlist-state.mmd`, and the draft goal below. Do not propose code or edit files yet. Ask up to ten sharp questions exposing missing lifecycle edge cases, concurrency races, idempotency conflicts, downstream failure semantics, and security or authorisation NFRs. Flag every assumption a coding agent would otherwise guess silently, and suggest what belongs in `Won't` for v1."*
+> *"Read `AGENTS.md`, `docs/diagrams/waitlist-state.mmd`, and the draft goal below. Do not propose code or edit files yet. Ask up to ten clear questions exposing missing lifecycle edge cases, concurrency races, idempotency conflicts, downstream failure semantics, and security or authorisation NFRs. Flag every assumption a coding agent would otherwise guess silently, and suggest what belongs in `Won't` for v1."*
 
 ### From vague ticket to executable specification
 
@@ -56,7 +56,7 @@ Compare the two starting points side by side:
 | **Security NFRs** | Added inconsistently or omitted altogether | Numbered invariants (`NFR-5`–`NFR-8`) wired straight to tests |
 | **Acceptance oracle** | "Looks reasonable when I click around" | Concrete pass/fail conditions mapped to `pytest` assertions |
 
-When analysts and tech leads collaborate in Loop 1, the role split becomes sharper, not blurrier. The **analyst** owns domain semantics, stakeholder trade-offs, and MoSCoW cuts ("do we actually need configurable retry backoff in v1, or is fail-open logging enough?"). The **tech lead** owns architectural fit, concurrency invariants, and NFR thresholds ("no new runtime dependencies; `3.0 s` default timeout; stdlib only"). The **agent** acts as a tireless devil's advocate that reads the draft alongside existing code and asks, *"You wrote that duplicate emails are rejected, yet UC-2 permits idempotent replay — which check runs first?"*
+When analysts and tech leads collaborate in Loop 1, the role split becomes sharper, not blurrier. The **analyst** owns domain semantics, stakeholder trade-offs, and MoSCoW cuts ("do we actually need configurable retry backoff in v1, or is fail-open logging enough?"). The **tech lead** owns architectural fit, concurrency invariants, and NFR thresholds ("no new runtime dependencies; `3.0 s` default timeout; stdlib only"). The **agent** acts as a tireless devil's advocate that reads the draft alongside existing code and asks, *"You wrote that duplicate emails are rejected, yet UC-2 permits idempotent replay, which check runs first?"*
 
 ### Knowing when to stop specifying
 
@@ -81,21 +81,21 @@ Agents optimise for local task completion. Without stated boundaries, the shorte
 Write or confirm a short ADR (`docs/adr/NNNN-<slug>.md`, under 40 lines) *before* coding starts, answering four questions:
 
 1. **Which seam absorbs the change?** In `ADR 0003`, webhooks live behind `NotificationAdapter` in `src/waitlist_app/adapters/webhook.py`, wired in `src/waitlist_app/factory.py` — leaving `WaitlistService` and routes untouched.
-2. **What dependency constraints apply?** Python 3.12 stdlib only — zero new entries in `pyproject.toml` — keeping Vercel cold starts lean and supply-chain surface flat.
+2. **What dependency constraints apply?** Python 3.12 stdlib only — zero new entries in `pyproject.toml`, keeping Vercel cold starts lean and supply-chain surface flat.
 3. **How is the boundary testable offline?** An injectable `transport: WebhookTransport | None` callable keeps unit tests deterministic without internet calls.
 4. **Which residual risks are accepted?** Documenting DNS rebinding (TOCTOU) and synchronous timeout latency stops future agents from "helpfully" adding speculative queues during unrelated fixes.
 
 ### Keeping Mermaid C4 and UML diagrams alive alongside code
 
-In traditional teams, architecture diagrams sit inside Miro or Confluence, drifting quietly out of sync within two sprints. Agents cannot inspect binary whiteboards reliably, and humans stop trusting stale pictures. Keep your diagrams as plain-text Mermaid `.mmd` files in version control — single-source under `diagrams/` and mirrored byte-for-byte into `examples/waitlist-app/docs/diagrams/` — and treat updates to them as **part of the same PR** as code changes.
+In traditional teams, architecture diagrams sit inside Miro or Confluence, drifting quietly out of sync within two sprints. Agents cannot inspect binary whiteboards reliably, and humans stop trusting stale pictures. Keep your diagrams as plain-text Mermaid `.mmd` files in version control — single-source under `diagrams/` and mirrored byte-for-byte into `examples/waitlist-app/docs/diagrams/`, and treat updates to them as **part of the same PR** as code changes.
 
 Three views directly govern agent edits: `c4-containers.mmd` (which box owns the adapter and outbound edges), `domain-class.mmd` (exact `Protocol` signatures and concrete classes), and `waitlist-state.mmd` / `signup-sequence.mmd` (legal transitions and side-effect ordering). When a change adds no new box, state, or port method, leave the diagrams untouched — proof the change stayed inside an existing seam.
 
 ### Fighting structural clone sprawl
 
-A quieter architectural threat than boundary violations is **structural clone sprawl**. Generating a fresh 25-line helper is cheaper for an agent than searching the repository, checking whether an existing helper generalises cleanly, and updating callers.
+A quieter architectural threat than boundary violations is **structural clone sprawl**. Generating a fresh 25-line helper is cheaper for an agent than searching the repository, checking whether an existing helper generalises, and updating callers.
 
-**GitClear's 2025 *AI Copilot Code Quality Report*** — analysing **211 million changed lines (2020–2024)** — shows the crossover plainly: **within-commit copy/paste lines overtook refactored ("moved") lines for the first time.** "Moved" code fell from roughly **24–25%** down to **9.5%** by 2024, while copy-pasted lines rose from **8.3%** to **12.3%**, driving surging code clones and a **cumulative refactor deficit**. Near-identical validators and duplicated branches accumulate quietly; when a security bug hits one copy, its twin stays vulnerable.
+**GitClear's 2025 *AI Copilot Code Quality Report*** (analysing **211 million changed lines (2020–2024)**) shows the crossover plainly: **within-commit copy/paste lines overtook refactored ("moved") lines for the first time.** "Moved" code fell from roughly **24–25%** down to **9.5%** by 2024, while copy-pasted lines rose from **8.3%** to **12.3%**, driving surging code clones and a **cumulative refactor deficit**. Near-identical validators and duplicated branches accumulate quietly; when a security bug hits one copy, its twin stays vulnerable.
 
 Counter clone sprawl with three mechanical habits:
 
@@ -120,7 +120,7 @@ Implementation used to be the slowest part of the SDLC and code review a modest 
 
 ### Conductor vs. Orchestrator: choosing the right execution mode
 
-Not every task deserves autonomous parallel execution. In day-to-day Loop 3 work, developers switch cleanly between two distinct modes: **Conductor** and **Orchestrator**.
+Not every task deserves autonomous parallel execution. In day-to-day Loop 3 work, developers switch between two distinct modes: **Conductor** and **Orchestrator**.
 
 In **Conductor mode**, you pair interactively with a single agent in one working tree. You watch its reasoning, interrupt early when it heads down the wrong seam, inspect diffs hunk by hunk, and steer design trade-offs turn by turn. Conductor mode shines when the problem is ambiguous, the debugging trail is genuinely unfamiliar, or a small architectural choice carries wide downstream consequences — chasing a subtle race condition, negotiating a tricky database migration, or spiking a new serverless adapter.
 
@@ -154,34 +154,12 @@ Teams that budget 80% of their time for generation and 20% for verification cons
 
 ### Five AI-specific code review failure modes
 
-Reviewing an agent-authored pull request is *not* the same cognitive task as reviewing a colleague's pull request. Human teammates get tired, miss typos, and occasionally over-engineer — yet their mistakes usually correlate with parts of the code they found confusing. Language models produce smooth, idiomatic, confident prose and code uniformly across easy and subtle lines alike. Watch specifically for five AI-specific failure modes:
+Reviewing an agent-authored pull request is *not* the same cognitive task as reviewing a colleague's pull request. Human teammates get tired, miss typos, and occasionally over-engineer, yet their mistakes usually correlate with parts of the code they found confusing. Language models produce smooth, idiomatic, confident prose and code uniformly across easy and subtle lines alike. Watch specifically for five AI-specific failure modes:
 
 1. **Plausible-looking subtle bugs.** Agent code reads effortlessly: clear names, crisp type annotations, neat helper decomposition. That polish lowers reviewer vigilance precisely where logic slips occur — an inverted boundary comparison (`>` instead of `>=`), an exception caught one layer too broad, a timestamp stripped of timezone info, or a lock released before a notification commits. Read invariants and state transitions, not stylistic fluency.
 2. **Hallucinated or misremembered API flags and annotations.** Models blend versions of fast-moving frameworks, inventing nonexistent CLI flags, passing deprecated keyword arguments, or sprinkling defensive suppressions that mask real errors. During pass 1 of our Step 2 run, `mypy` caught an unused `# type: ignore[attr-defined]`; later, during the redirect-handler fix, `mypy` flagged an unnecessary `# type: ignore[override]` alongside a `func-returns-value` mismatch caused by returning bare `None` instead of `urllib.request.Request | None`. Never assume an agent's comment explaining *why* a suppression or flag is needed is factually accurate.
-3. **Unsafe client defaults masked by offline fakes.** This is the single sharpest catch from our Step 2 telemetry log. The agent implemented `validate_webhook_url()` carefully — blocking `localhost`, `*.localhost`, literal private/loopback/link-local/multicast/reserved/unspecified IPs, **IPv4-mapped IPv6 addresses** (`::ffff:127.0.0.1`), and mixed DNS responses — and wrote clean tests proving those checks rejected bad URLs. Yet `_default_transport()` called **`urllib.request.urlopen()` directly**. By default, Python's `urllib` automatically follows HTTP `301`, `302`, `303`, `307`, and `308` redirects. An attacker controlling a legitimate public HTTPS webhook URL could pass every check in `validate_webhook_url()` cleanly and then return `302 Found` pointing at `http://169.254.169.254/latest/meta-data/`, bypassing the entire SSRF boundary on the second hop.
-
-   Because unit tests injected a fake `transport` callable and monkeypatched `urlopen`, the entire 89-test suite stayed green. Human security review caught the default behaviour, replaced bare `urlopen()` with an explicit `_NoRedirectHandler` opener, and added `test_no_redirect_handler_blocks_ssrf_redirects()` to lock the fix:
-
-   ```python
-   class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
-       """Disable automatic HTTP redirects to prevent redirect-based SSRF bypasses (NFR-5)."""
-
-       def redirect_request(
-           self,
-           req: urllib.request.Request,
-           fp: object,
-           code: int,
-           msg: str,
-           headers: object,
-           newurl: str,
-       ) -> urllib.request.Request | None:
-           return None
-
-
-   _NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler())
-   ```
-
-4. **Unverified self-reported PR metrics.** Language models summarise work with confident precision even when their arithmetic is wrong. In Step 2, the coding agent's final report claimed it had added **"+52 new test cases"**. Checking `pytest` directly showed **89 passed** against the **43-test baseline** — an actual delta of **+46 tests** (rising to **90 passed** after the human review redirect test was added). Whether the agent double-counted parametrised cases or edited lines does not matter; the operational lesson is absolute: **never copy an agent's self-reported counts, coverage figures, line totals, or "all checks passed" prose into a PR approval or release note without verifying directly against tool output.**
+3. **Unsafe client defaults masked by offline fakes.** In our Chapter 9 case study, `validate_webhook_url()` rejected loopback, private, IPv4-mapped IPv6, and mixed DNS responses, yet bare `urllib.request.urlopen()` still followed HTTP `3xx` redirects straight past that guard because unit tests mocked the transport. Always inspect real client defaults directly (full `_NoRedirectHandler` fix and unmocked test in Chapter 11 §11.3 and Appendix A).
+4. **Unverified self-reported PR metrics.** Language models report numbers confidently even when wrong — recall the `+52` claimed vs. `+46` collected test delta in Chapter 9. **Never copy an agent's self-reported counts, coverage, or "all checks passed" prose into a PR approval or release note without verifying directly against tool output.**
 5. **Reviewer overload and rubber-stamping.** When one engineer can generate four pull requests before lunch, human review capacity saturates quickly. Faced with 1,200-line diffs wrapped in green check marks and neat bulleted summaries, reviewers unconsciously downgrade from *verifying correctness* to *glancing for obvious syntax ugliness*. Combat overload structurally: enforce small atomic PRs, review tests and guarded-file diffs *before* implementation code, and treat any PR exceeding ~400 net non-test lines as a candidate to split rather than skim.
 
 ### An AI-PR Review Checklist (distinct from a human PR checklist)
@@ -195,7 +173,7 @@ A standard human PR checklist asks whether the code matches team style, solves t
 - [ ] **Suppression & flag audit:** Inspect every added `# type: ignore`, `# noqa`, `skip`, `xfail`, fallback `except Exception`, and unfamiliar SDK option for validity and justification.
 - [ ] **Clone sprawl vs. reuse:** Scan new helpers for duplicated validation, formatting, or error-handling blocks that already exist elsewhere in the repository.
 - [ ] **NFR & abuse-case traceability:** Map each numbered NFR (`NFR-5`–`NFR-8`) to concrete assertions that would *fail* if the guard were deleted.
-- [ ] **Artefact & drift sync:** Verify ADRs, single-source `.mmd` diagrams, and mirrors updated cleanly (`check_drift.py` green), with no speculative out-of-scope features snuck in.
+- [ ] **Artefact & drift sync:** Verify ADRs, single-source `.mmd` diagrams, and mirrors updated (`check_drift.py` green), with no speculative out-of-scope features snuck in.
 - [ ] **Human comprehension check:** Before clicking Approve, verify you can explain *why* each non-trivial branch exists and how it fails under load or bad input. If you cannot explain it, you cannot maintain it on call.
 
 ---
@@ -212,7 +190,7 @@ Three independent lines of primary evidence establish why Loop 4 cannot be reduc
 2. **Developers become *more confident* while writing *less secure* code.** The most sobering finding comes from human-subjects research. **Perry, Srivastava, Kumar, and Boneh (ACM CCS, 2023)**, *"Do Users Write More Insecure Code with AI Assistants?"*, ran a controlled user study across security-sensitive programming tasks and found two coupled effects: participants using an AI assistant wrote **significantly less secure code** than unassisted controls, *and simultaneously* expressed **significantly higher confidence** that their solutions were secure. Crucially, participants who exercised greater scepticism — trusting the AI less and interrogating or iterating on prompts carefully — produced fewer vulnerabilities. Overconfidence, not ignorance alone, is what turns an AI mistake into a production breach.
 3. **Speed without safeguards creates a stability penalty.** Stepping up from individual snippets to team delivery metrics, **Google DORA (2024; 2025 *State of AI-Assisted Software Development*)** shows the exact organisational echo of Pearce et al. and Perry et al.: in 2025, AI adoption correlates **positively with software delivery throughput**, yet sustains a **negative relationship with delivery stability** when teams lack automated testing, small batch sizes, and loosely coupled architecture.
 
-Taken together, those three studies destroy the comfortable myth that "we'll just eyeball the diff harder." Human confidence rises precisely when vigilance needs to be sharpest. Verification must therefore be **layered, deterministic, and independent of the generator's optimism**.
+Taken together, those three studies destroy the comfortable myth that "we'll just eyeball the diff harder." Human confidence rises precisely when vigilance needs to be clearest. Verification must therefore be **layered, deterministic, and independent of the generator's optimism**.
 
 ### Five layered defences for Loop 4
 
@@ -226,12 +204,7 @@ Think of Loop 4 as defence-in-depth — five complementary checks where each lay
 | **4. Real transport & integration probes** | Unmocked `HTTPRedirectHandler`, test ASGI app, real SQLite/Postgres | Unsafe client defaults (`urlopen`), routing quirks, SQL dialect bugs | Long-horizon load, prod proxy headers, cloud IAM misconfigs |
 | **5. Protected characterisation tests** | Guarded `tests/test_characterisation.py` (human-approval gate) | Silent regressions, loosened assertions, broken v1 API shapes | Defects in brand-new untested behaviour |
 
-Look closely at how those five layers played out inside our own Step 2 build:
-
-- **Layer 1 caught seven small defects immediately.** On pass 1, `ruff check .` flagged **6 issues** (one nested `if` `SIM102`, four `E501` line-length violations, and one `I001` import-order issue), while `mypy src tests` flagged **1 error** (an unused `# type: ignore[attr-defined]`). Deterministic checks cleared all seven before human review even began.
-- **Layer 2 verified core invariants across 46 new tests** (baseline **43** → **89** after agent run), covering IPv4-mapped IPv6 rejection, mixed public/private DNS answers, HMAC-SHA256 signing over exact JSON bytes, omitted signature headers when secrets are empty, timeout rejection, non-2xx fail-open handling, and ensuring raw exception text or secrets never appeared in logs or `repr()`.
-- **Layer 3 & Layer 4 closed the mock blind spot.** Because `WebhookNotificationAdapter` was tested with an injected fake `transport` callable, Layer 2 alone never exercised Python's real `urllib.request.urlopen()` redirect handler. Combining an adversarial security mindset ("how can an attacker who controls a valid public HTTPS URL hit `169.254.169.254`?") with a direct unit test on `_NoRedirectHandler` caught and locked down the real SSRF bypass, lifting the verified suite to **90 passed**.
-- **Layer 5 proved zero regression.** Keeping `tests/test_characterisation.py` completely untouched (`git diff` empty) guaranteed that adding VIP priority and webhook support altered zero existing v1 JSON keys or default status codes.
+All five layers worked together in the Chapter 9 case study (full breakdown in Appendix A): **Layer 1** cleared seven `ruff`/`mypy` issues on pass 1; **Layer 2** verified 46 new invariant tests; **Layers 3 and 4** uncovered the unmocked `urlopen()` redirect gap (`90 passed`); and **Layer 5** kept `tests/test_characterisation.py` untouched.
 
 ### Separating generator and evaluator perspectives
 
@@ -239,7 +212,7 @@ As discussed in Chapter 11, asking the *same* agent session that just wrote a we
 
 > *"Assume this pull request ships to production today facing hostile external inputs and malicious webhook endpoints. Find three concrete ways to violate NFR-5 through NFR-8, bypass SSRF validation, leak credentials, or trigger an unhandled exception. Do not praise the code. Cite exact file paths, lines, and standard-library defaults."*
 
-That single separation — forcing one pass to build and a separate pass to break — flips the model's bias from confirming its own work to hunting defects.
+That single separation (forcing one pass to build and a separate pass to break) flips the model's bias from confirming its own work to hunting defects.
 
 ### Avoiding assertion dilution and "test theatre"
 
@@ -255,11 +228,11 @@ One quick sanity test takes thirty seconds: **mentally (or literally, in a scrat
 
 ## 12.5 Loop 5: Delivery & Legacy Evolution (Revisits Ch 8)
 
-Code sitting cleanly on a branch delivers zero user value, and clean greenfield features represent a small slice of real engineering careers. Loop 5 closes the cycle in two places that coding agents routinely mishandle without firm guardrails: **production deployment wiring** and **safe evolution of legacy code**.
+Code sitting on a branch delivers zero user value, and clean greenfield features represent a small slice of real engineering careers. Loop 5 closes the cycle in two places that coding agents routinely mishandle without firm guardrails: **production deployment wiring** and **safe evolution of legacy code**.
 
 ### Automated CI/CD gates as the release membrane
 
-In an agentic SDLC, continuous integration stops being a polite badge on a README and becomes your non-negotiable release membrane. Every pull request — human or agent-authored — must pass the same deterministic pipeline before merge or deployment:
+In an agentic SDLC, continuous integration stops being a polite badge on a README and becomes your non-negotiable release membrane. Every pull request (human or agent-authored) must pass the same deterministic pipeline before merge or deployment:
 
 ```bash
 python scripts/check_drift.py
@@ -271,7 +244,7 @@ uv run --directory examples/waitlist-app pytest -q
 
 Two operational habits keep that membrane effective:
 
-- **Pin identical versions locally and in CI.** Using `uv.lock` and a pinned `.python-version` ensures an agent passing tests on Python 3.12 locally cannot silently ship syntax or stdlib behaviour that breaks on a different runtime in CI or production.
+- **Pin identical versions locally and in CI.** Using `uv.lock` and a pinned `.python-version` ensures an agent passing tests on Python 3.12 locally cannot quietly ship syntax or stdlib behaviour that breaks on a different runtime in CI or production.
 - **Keep CI fast enough that nobody bypasses it.** Sub-second AST drift checks, fast `ruff`/`mypy` passes, and offline injected transports (`pytest` ran all **90 tests in 2.28 s**!) remove the excuse to skip checks during small urgent fixes.
 
 ### Real Vercel monorepo deployment lessons (the "final 20%" in production)
@@ -289,13 +262,13 @@ Notice the common thread: **none of those four failures would ever appear inside
 
 Most working engineers spend far more weeks evolving five-year-old codebases than building spotless greenfield services. Legacy repositories are also where unguarded agents cause the worst damage: tangled functions lack type hints, subtle business quirks hide inside undocumented `if` branches, and test coverage is thin. Applying DORA's amplifier principle directly, turning an agent loose to *"clean up and modernise this module"* without a safety net invites silent regressions disguised as elegant refactors.
 
-The safe pattern borrows directly from Chapter 8 — **write characterisation tests *before* letting an agent touch production logic** — sequenced cleanly into five small, reversible steps:
+The safe pattern borrows directly from Chapter 8 — **write characterisation tests *before* letting an agent touch production logic** — sequenced into five small, reversible steps:
 
 1. **Pin current observable behaviour with characterisation tests first.** Write focused tests capturing *exactly* what the legacy code returns today — status codes, JSON keys, rounding rules, sort order, error formats, even surprising quirks you plan to keep for backward compatibility. In `examples/waitlist-app/`, `tests/test_characterisation.py` locks the exact v1 key sets for `POST /events` (`id`, `title`, `capacity`, `status`, `active_seats`, `created_at`) and `POST /events/{id}/registrations` (`id`, `event_id`, `attendee_name`, `email`, `tier`, `status`, `idempotency_key`, `created_at`) plus default values (`DRAFT`, `STANDARD`, `CONFIRMED`).
 2. **Guard the characterisation suite.** Put those tests behind a clear `AGENTS.md` rule and branch-protection / code-owner gate requiring human sign-off for any edit. An agent tasked with refactoring must treat `tests/test_characterisation.py` as immutable ground truth — if it fails, the refactor is wrong, never the test.
 3. **Map one seam before changing behaviour.** Have the agent run in *read-only* mode to propose the smallest seam (an `Adapter`, `Repository`, or `Strategy` boundary) and draft a short ADR plus a Mermaid diagram update. Reject sweeping rewrites that touch twenty files at once.
-4. **Execute behaviour-preserving refactor PRs first.** Ask the agent to extract the seam or move duplicated code (reversing GitClear's clone trend!) with **zero feature changes** in the same PR. Verify CI stays green — including the untouched characterisation suite — and merge immediately to keep batches small.
-5. **Ship the new behaviour on top of the clean seam.** Only *after* the refactor is merged and stable, start Loop 1–4 for the actual feature change or quirk fix. Notice how cleanly our Step 2 VIP/webhook milestone worked *because* the Part I seams (`EventRepository`, `PromotionStrategy`, `NotificationAdapter`, `factory.py`) and `tests/test_characterisation.py` were already locked in place before the agent opened its editor.
+4. **Execute behaviour-preserving refactor PRs first.** Ask the agent to extract the seam or move duplicated code (reversing GitClear's clone trend!) with **zero feature changes** in the same PR. Verify CI stays green (including the untouched characterisation suite) and merge immediately to keep batches small.
+5. **Ship the new behaviour on top of the clean seam.** Only *after* the refactor is merged and stable, start Loop 1–4 for the actual feature change or quirk fix. Notice how our Step 2 VIP/webhook milestone worked *because* the Part I seams (`EventRepository`, `PromotionStrategy`, `NotificationAdapter`, `factory.py`) and `tests/test_characterisation.py` were already locked in place before the agent opened its editor.
 
 ### Closing the feedback arrow back to Loop 1
 
@@ -315,6 +288,6 @@ That continuous feedback loop is what separates durable agentic engineering from
 Set aside 15–20 minutes on a repository you actively maintain and run one exercise for each end of the five-loop cycle:
 
 1. **Run an adversarial spec interview before coding (Loop 1).** Pick your next upcoming feature ticket. Open a fresh read-only agent session, point it at your `AGENTS.md` and one relevant diagram or module, and ask it to list ten unanswered questions covering edge cases, concurrency races, idempotency, failure handling, and security NFRs. Answer the three riskiest questions explicitly in a short `docs/specs/<feature>.md` before writing any code.
-2. **Audit one recent PR for clone sprawl and seam drift (Loop 2).** Pull up your last AI-assisted feature branch. Run `git diff` and count how many newly added functions duplicate validation, formatting, or error-handling logic that already existed elsewhere in the repo — and check whether any `.mmd` diagram, OpenAPI doc, or ADR drifted out of sync. Turn one finding into either a tiny feature-free refactor PR or a five-line `check_drift.py` rule.
+2. **Audit one recent PR for clone sprawl and seam drift (Loop 2).** Pull up your last AI-assisted feature branch. Run `git diff` and count how many newly added functions duplicate validation, formatting, or error-handling logic that already existed elsewhere in the repo, and check whether any `.mmd` diagram, OpenAPI doc, or ADR drifted out of sync. Turn one finding into either a tiny feature-free refactor PR or a five-line `check_drift.py` rule.
 3. **Run the AI-PR Review Checklist on a live branch (Loops 3–4).** Take one real agent-generated PR and verify three things manually against tool output: (a) confirm the exact test-count delta from `pytest` matches what the PR description claims, (b) confirm zero guarded files or test assertions were weakened, and (c) inspect the *real default configuration* of one outbound HTTP client, DB driver, or parser — asking whether an offline mock hid a redirect, timeout, or escaping bypass.
 4. **Lock one legacy seam with a characterisation test *first* (Loop 5).** Choose a fragile legacy endpoint or helper with weak test coverage. Write one small characterisation test pinning its exact current input/output shape (including any ugly quirks you must keep), mark it off-limits in your prompt, and *only then* ask an agent to extract one small helper behind it without changing behaviour.

@@ -2,7 +2,7 @@
 
 Every engineering team runs a development process — whether it chose one or not. On an ordinary Tuesday, some habit decides who settles a scope dispute, how long a pull request sits waiting, when code hits `main`, and what happens after a customer finds a bug. Teams that never choose a process deliberately still have one: an undocumented tangle shaped by whoever shouted loudest during the last outage.
 
-Chapter 1 framed software engineering around four pressures: coordination, change, defects, and complexity. A **process** is your team's standing answer to all four. Copying ceremonies blindly — two-week sprints for a fixed hardware interface, or a 90-page specification for an unproven product — wastes that leverage. This chapter compares the core models — waterfall, the V-model, Scrum, agile engineering practices, and continuous flow — so you can choose deliberately for your risk profile.
+Chapter 1 framed software engineering around three pressures (teams, changing requirements, and scale) compounded by intrinsic complexity and inevitable defects. A **process** is your team's standing answer to all of them. Copying ceremonies blindly (two-week sprints for a fixed hardware interface, or a 90-page specification for an unproven product) wastes that leverage. This chapter compares the core models — waterfall, the V-model, Scrum, agile engineering practices, and continuous flow — so you can choose deliberately for your risk profile.
 
 ---
 
@@ -50,7 +50,7 @@ Read this as a tie-breaker, not permission to skip design or documentation. When
 
 ### 2.1.4 Choosing Deliberately
 
-Ask five diagnostic questions before adopting — or defending — any process:
+Ask five diagnostic questions before adopting (or defending) any process:
 
 1. **How well is the problem understood?** Ambiguity rewards short learning loops; well-known patterns tolerate more up-front planning.
 2. **How likely and costly is change?** Volatile needs favour small reversible bets; frozen external protocols favour firmer up-front design.
@@ -95,7 +95,7 @@ Each Scrum event is a feedback loop; drop the feedback and only calendar noise r
 
 - **Sprint Planning** opens the sprint. The team and Product Owner agree on a **Sprint Goal** and pull achievable backlog items into an initial plan.
 - **Daily Scrum** is a 15-minute sync for Developers to inspect progress towards the Sprint Goal and re-plan the next day.[^4] It is **not** a management status report. Replace *"what I did yesterday"* theatre with *"are we on track for the goal, and what blocks us?"*
-- **Sprint Review** closes the *product* loop. Demonstrate working software — never slides — to stakeholders and fold their feedback into the backlog.
+- **Sprint Review** closes the *product* loop. Demonstrate working software (never slides) to stakeholders and fold their feedback into the backlog.
 - **Sprint Retrospective** closes the *process* loop. Inspect how the team worked and pick one or two concrete improvements for the next sprint. Skipping retrospectives forfeits compounding improvement.
 
 ### 2.2.4 Three Artefacts and Their Commitments
@@ -114,7 +114,7 @@ Without strong engineering habits, Scrum produces increments that pass Friday's 
 
 ## 2.3 Agile Engineering Discipline: Stories and TDD
 
-Where Scrum sets team *cadence*, **Extreme Programming (XP)** prescribes *engineering discipline*: turn proven habits — testing, review, simple design, integration — up until they run continuously.[^6] Two XP practices pay off immediately even if you ignore the rest: **user stories** and **test-driven development (TDD)**.
+Where Scrum sets team *cadence*, **Extreme Programming (XP)** prescribes *engineering discipline*: turn proven habits (testing, review, simple design, integration) up until they run continuously.[^6] Two XP practices pay off immediately even if you ignore the rest: **user stories** and **test-driven development (TDD)**.
 
 ### 2.3.1 User Stories: Promises to Converse
 
@@ -122,7 +122,7 @@ A **user story** states a requirement from the beneficiary's perspective:
 
 > *As a `<role>`, I want `<capability>`, so that `<benefit>`.*
 
-In this book's running example — the Event Sign-up & Waitlist Service — a story might read:
+In this book's running example (the Event Sign-up & Waitlist Service) a story might read:
 
 > *As an event organiser, I want cancelled seats to promote the next eligible waitlisted attendee automatically, so that sessions stay full without manual spreadsheet work.*
 
@@ -170,13 +170,13 @@ TDD delivers three durable benefits:
 2. **A regression net:** Automated suites make refactoring and **continuous integration** (merging to `main` daily behind automated checks; Chapter 8) safe.[^10]
 3. **Cleaner interfaces:** Calling a function before implementing it exposes awkward signatures while edits take seconds.
 
-Remember one rule (revisited in Chapter 7): **never trust a test you have never seen fail — and never trust a failure you have not understood.**
+Remember one rule (revisited in Chapter 7): **never trust a test you have never seen fail, and never trust a failure you have not understood.**
 
 ---
 
 ## 2.4 Waterfall and the Cost of Late Discovery
 
-The **waterfall** model runs one sequential pass — requirements → design → implementation → verification → maintenance — signing off each phase before starting the next. Note the historical irony: Winston Royce's 1970 paper presented that strict sequence *specifically to warn that it was risky*, urging prototypes, reviews, and iteration.[^11] Too many teams kept the tidy diagram and dropped the warning.
+The **waterfall** model runs one sequential pass (requirements → design → implementation → verification → maintenance) signing off each phase before starting the next. Note the historical irony: Winston Royce's 1970 paper presented that strict sequence *specifically to warn that it was risky*, urging prototypes, reviews, and iteration.[^11] Too many teams kept the tidy diagram and dropped the warning.
 
 Waterfall is easy to explain, schedule, and put in a fixed-price contract. When requirements are stable and well understood, a phased flow works. For most software, however, it hides trouble until fixing it costs the most.
 
@@ -184,7 +184,7 @@ Waterfall is easy to explain, schedule, and put in a fixed-price contract. When 
 
 Because components are built separately and tested as a whole near the end, waterfall produces **big-bang integration**: months of isolated work colliding at once.
 
-Two failures hit together. First, mismatched assumptions surface simultaneously — Service A emits UTC while Service B assumes local time; Module C expects sorted rows that Module D never promised — making root-cause debugging brutal. Second, requirements mistakes from month one surface in month ten, after schemas, APIs, and UI flows rest on top of them.
+Two failures hit together. First, mismatched assumptions surface simultaneously — Service A emits UTC while Service B assumes local time; Module C expects sorted rows that Module D never promised, making root-cause debugging brutal. Second, requirements mistakes from month one surface in month ten, after schemas, APIs, and UI flows rest on top of them.
 
 A waterfall schedule can look "green" right until integration week because **risk was deferred, not retired**. Continuous integration and testing reverse that geometry: merge small slices daily so at most one small mismatch appears at a time.
 
@@ -265,7 +265,7 @@ Most real teams run **hybrids**. A regulated payments team pairs V-model verific
 
 Spend 15–20 minutes applying this chapter to one service you maintain:
 
-1. **Map your *actual* process in five lines.** Write what really happens between a request arriving and running code reaching a user — not what the wiki claims. Measure that gap in days; if it spans weeks, you found your biggest bottleneck.
+1. **Map your *actual* process in five lines.** Write what really happens between a request arriving and running code reaching a user, not what the wiki claims. Measure that gap in days; if it spans weeks, you found your biggest bottleneck.
 2. **Audit your Definition of Done.** List every gate required before work moves to "Done" (review, `ruff`, `mypy`, tests, migration check, docs). Automate whichever item gets skipped most under deadline pressure.
 3. **Run one strict red–green–refactor slice.** On your next small ticket, write the failing test *first*, verify it fails for the exact missing behaviour, write minimal code to pass, then refactor with tests green.
 4. **Fill a V-Model grid for your riskiest flow.** List unit tests, integration tests, system checks (latency, auth, security), and acceptance criteria. Whichever row is blank hides your next production incident.

@@ -1,8 +1,8 @@
 # 9. Your Diagrams Are the Agent's Context
 
-Most teams adopt coding agents the same way they once adopted Stack Overflow: they paste a two-sentence request into a prompt box, accept whatever compiles, and discover the architectural damage six weeks later. When the result drifts from team conventions, leaks an internal boundary, or silently drops a security requirement, the usual reaction is to blame the model. Yet if you handed a brand-new senior contractor the same two-sentence Slack message — no system diagram, no state machine, no decision record, no test contract — you would get the exact same guess-driven code.
+Most teams adopt coding agents the same way they once adopted Stack Overflow: they paste a two-sentence request into a prompt box, accept whatever compiles, and discover the architectural damage six weeks later. When the result drifts from team conventions, leaks an internal boundary, or quietly drops a security requirement, the usual reaction is to blame the model. Yet if you handed a brand-new senior contractor the same two-sentence Slack message — no system diagram, no state machine, no decision record, no test contract — you would get the exact same guess-driven code.
 
-Part II is the hinge of this book. Nothing you drew or documented in Part I was wasted ceremony for a pre-AI world. Your context diagram, Architecture Decision Records (ADRs), Mermaid UML diagrams, design patterns, use cases, non-functional requirements (NFRs), and contract tests are already the sharpest context package a coding agent can read. In the agentic SDLC, those artefacts stop sitting passively in wikis and start acting as executable infrastructure: they define scope, constrain blast radius, supply verification oracles, and give both humans and agents a shared source of truth.
+Part II is the hinge of this book. Nothing you drew or documented in Part I was wasted ceremony for a pre-AI world. Your context diagram, Architecture Decision Records (ADRs), Mermaid UML diagrams, design patterns, use cases, non-functional requirements (NFRs), and contract tests are already the clearest context package a coding agent can read. In the agentic SDLC, those artefacts stop sitting passively in wikis and start acting as executable infrastructure: they define scope, constrain blast radius, supply verification oracles, and give both humans and agents a shared source of truth.
 
 ---
 
@@ -27,7 +27,7 @@ That request looks reasonable to a human who already knows the codebase. To a st
 9. Are secrets allowed in warning logs when an exception string echoes configuration details?
 10. Which existing response schemas must remain untouched?
 
-Every unanswered question becomes **intent debt**: an unspoken expectation that the agent fills with its statistical average of GitHub repositories. Sometimes that guess matches your architecture. More often, it imports `sqlite3` inside a route handler, pulls in a heavy HTTP client that bloats serverless cold starts, omits HMAC signing, or silently swallows errors in the wrong layer.
+Every unanswered question becomes **intent debt**: an unspoken expectation that the agent fills with its statistical average of GitHub repositories. Sometimes that guess matches your architecture. More often, it imports `sqlite3` inside a route handler, pulls in a heavy HTTP client that bloats serverless cold starts, omits HMAC signing, or quietly swallows errors in the wrong layer.
 
 Now compare that with the **artefact-backed prompt** used in this book's Step 2 build:
 
@@ -41,7 +41,7 @@ The difference is not prompt magic or clever phrasing. It is **engineering prepa
 
 Traditional engineering teams often keep architecture prose inside Confluence, Notion, or slide decks that live outside the repository. Humans bookmark them once and forget them; coding agents cannot see them at all unless someone copies paragraphs into chat on every session. Moving that context into version control turns it from folklore into **infrastructure**: every branch, pull request, reviewer, and agent reads the same contract automatically at session start.
 
-In `examples/waitlist-app/`, the root entry point for that contract is `AGENTS.md`. A good `AGENTS.md` is *not* a 2,000-line dump of every convention your company has ever debated. Overstuffed instruction files dilute attention, burn context tokens on every turn, and rot quickly. Instead, treat `AGENTS.md` as a tight index plus non-negotiable invariants — ideally under 150 lines — distilled directly from your Part I context diagram (Chapter 4), container diagram, and ADRs.
+In `examples/waitlist-app/`, the root entry point for that contract is `AGENTS.md`. A good `AGENTS.md` is *not* a 2,000-line dump of every convention your company has ever debated. Overstuffed instruction files dilute attention, burn context tokens on every turn, and rot quickly. Instead, treat `AGENTS.md` as a tight index plus non-negotiable invariants (ideally under 150 lines) distilled directly from your Part I context diagram (Chapter 4), container diagram, and ADRs.
 
 ![System Context Diagram](assets/diagrams/context.svg)
 
@@ -93,7 +93,7 @@ In a small standalone service, a single root `AGENTS.md` is enough. In a monorep
 
 ## 9.3 Machine-Readable Architecture: Mermaid UML in `docs/`
 
-A PNG exported from Miro or Lucidchart is nearly useless inside an engineering repository. You cannot diff it in a pull request, grep it for a method name, validate it in CI, or expect a text-first coding agent to parse subtle arrow labels accurately. By contrast, a Mermaid `.mmd` file committed under `docs/diagrams/` is plain text with high structural density: it costs only a few hundred tokens, renders cleanly for human readers in GitHub and ebook builds, and parses cleanly in both language models and static verification scripts.
+A PNG exported from Miro or Lucidchart is nearly useless inside an engineering repository. You cannot diff it in a pull request, grep it for a method name, validate it in CI, or expect a text-first coding agent to parse subtle arrow labels accurately. By contrast, a Mermaid `.mmd` file committed under `docs/diagrams/` is plain text with high structural density: it costs only a few hundred tokens, renders for human readers in GitHub and ebook builds, and parses in both language models and static verification scripts.
 
 Three Part I diagrams earn disproportionate leverage when passed to an agent:
 
@@ -111,7 +111,7 @@ Concurrency bugs and silent lifecycle regressions flourish when state rules exis
 
 ![Event and Registration State Diagram](assets/diagrams/waitlist-state.svg)
 
-Reading that diagram alongside `src/waitlist_app/domain/models.py` immediately prevents an agent from inventing illegal shortcuts — such as moving a `CONFIRMED` registration back to `WAITLISTED`, reopening a `CANCELLED` event, or skipping `PROMOTED` and overwriting a waitlisted record directly to `CONFIRMED`.
+Reading that diagram alongside `src/waitlist_app/domain/models.py` immediately prevents an agent from inventing illegal shortcuts, such as moving a `CONFIRMED` registration back to `WAITLISTED`, reopening a `CANCELLED` event, or skipping `PROMOTED` and overwriting a waitlisted record directly to `CONFIRMED`.
 
 ### 3. Sequence diagrams (`signup-sequence.mmd`) — in what order do side effects happen?
 
@@ -119,7 +119,7 @@ Ordering matters enormously in booking and waitlist workflows. Should the idempo
 
 ![Sign-up and Promotion Sequence Diagram](assets/diagrams/signup-sequence.svg)
 
-A 35-line Mermaid sequence diagram answers every ordering question without a wall of prose. Better yet, every message arrow in `signup-sequence.mmd` names an actual repository method (`get_registration_by_idempotency_key`, `count_active_seats`, `list_waitlisted_registrations`, `select_next`, `notify`). That lexical alignment lets an agent map diagram arrows directly onto Python call sites — and lets a reviewer spot ordering mismatches visually during PR review.
+A 35-line Mermaid sequence diagram answers every ordering question without a wall of prose. Better yet, every message arrow in `signup-sequence.mmd` names an actual repository method (`get_registration_by_idempotency_key`, `count_active_seats`, `list_waitlisted_registrations`, `select_next`, `notify`). That lexical alignment lets an agent map diagram arrows directly onto Python call sites, and lets a reviewer spot ordering mismatches visually during PR review.
 
 ### Single-source diagrams across code and documentation
 
@@ -171,7 +171,7 @@ Every requirement of UC-5 is auditable at a glance:
 - `VIP` registrations always sort ahead of `STANDARD` registrations (`0 < 1`).
 - Ties within the same tier preserve deterministic FIFO insertion order via monotonic `seq`.
 - Fallback to `created_at` and `id` guarantees total ordering even in unit tests constructed without database sequences.
-- An empty waitlist returns `None` cleanly without throwing `ValueError` from `min()`.
+- An empty waitlist returns `None` without throwing `ValueError` from `min()`.
 
 ### Integration boundary: `WebhookNotificationAdapter`
 
@@ -185,11 +185,11 @@ Notice how clean the **testability seam** is inside `__init__`: `transport: Webh
 
 ### How the class diagram ties the seams together
 
-With UC-5 and UC-6 implemented, `domain-class.mmd` updates cleanly to reflect every concrete implementation hanging off the Part I protocols:
+With UC-5 and UC-6 implemented, `domain-class.mmd` updates to reflect every concrete implementation hanging off the Part I protocols:
 
 ![Updated Domain Class Diagram](assets/diagrams/domain-class.svg)
 
-In traditional teams, design patterns sometimes feel like premature abstraction when a service only has one database or one sorting rule. In agentic engineering, those lightweight `Protocol` seams pay back their modest boilerplate cost on the very first feature iteration: you can delegate a high-risk integration (like outbound HTTP webhooks) to an agent with confidence that it cannot silently corrupt booking state or couple your API routes to a third-party SDK.
+In traditional teams, design patterns sometimes feel like premature abstraction when a service only has one database or one sorting rule. In agentic engineering, those lightweight `Protocol` seams pay back their modest boilerplate cost on the very first feature iteration: you can delegate a high-risk integration (like outbound HTTP webhooks) to an agent with confidence that it cannot quietly corrupt booking state or couple your API routes to a third-party SDK.
 
 ### Four anti-patterns that erase agentic guardrails
 
@@ -198,7 +198,7 @@ Conversely, certain everyday codebase habits quietly undermine even the best `AG
 - **God services and fat route handlers.** When validation, SQL queries, state transitions, and HTTP calls live in one 400-line endpoint, every prompt forces the agent to edit the entire critical path at once.
 - **Untyped `dict[str, Any]` payloads.** Loose dictionaries strip away the feedback loop that `mypy` and Pydantic provide. Agents invent misspelled keys (`eventId` vs. `event_id`) that pass review visually and blow up at runtime.
 - **Hidden module-level state and implicit globals.** Importing a global database connection or reading `os.environ` inside domain functions prevents offline testing and encourages monkeypatch-heavy test suites that miss real client quirks.
-- **Leaking persistence rows straight into HTTP responses.** Coupling database schemas directly to API JSON means every internal column tweak breaks external consumers — and breaks `tests/test_characterisation.py`.
+- **Leaking persistence rows straight into HTTP responses.** Coupling database schemas directly to API JSON means every internal column tweak breaks external consumers, and breaks `tests/test_characterisation.py`.
 
 You do not need enterprise architecture layers to avoid these traps. A clean dataclass or Pydantic model, a `Protocol` at each volatile boundary (storage, policy, outbound HTTP), and one `factory.py` composition root give both humans and agents 90% of the safety at 10% of the ceremony.
 
@@ -228,7 +228,7 @@ Writing **NFR-5 (SSRF defence)**, **NFR-6 (HMAC-SHA256 signing)**, **NFR-7 (faul
 Specifying what *must* happen is only half the contract; specifying what *must not change* prevents collateral damage. Explicitly forbidding edits to `tests/test_characterisation.py` and `WaitlistService` gives the agent clear negative constraints and gives your code reviewer an instant `git diff` sanity check.
 
 ### 4. Built-in traceability to verification
-Every row of the spec's traceability matrix maps a requirement ID (`UC-5`, `UC-6`, `NFR-5..NFR-8`) to its target module and test file. When a reviewer opens the pull request, they do not have to guess whether an NFR was silently skipped — they verify the matching test function exists and asserts the real behaviour.
+Every row of the spec's traceability matrix maps a requirement ID (`UC-5`, `UC-6`, `NFR-5..NFR-8`) to its target module and test file. When a reviewer opens the pull request, they do not have to guess whether an NFR was quietly skipped — they verify the matching test function exists and asserts the real behaviour.
 
 A useful rule of thumb when writing specs for agents: **if you would feel annoyed writing a PR review comment catching a mistake, put that rule in the spec before launching the agent.**
 
@@ -249,7 +249,7 @@ The goal is proportional rigour: keep the ceremony near zero on low-risk experim
 
 ## 9.6 Walking Through the Running Example: VIP Priority & Webhooks (Tag `ch09`)
 
-Good engineering books show real builds, warts included — not sanitised demos where everything passes magically on the first keystroke. Here is the exact, factual record from running our Step 2 agentic feature build on branch `feat/vip-priority-webhooks` (PR #1, committed log at `examples/waitlist-app/docs/telemetry/step2-vip-webhooks-run.md`).
+Good engineering books show real builds, warts included, not sanitised demos where everything passes magically on the first keystroke. Here is the exact, factual record from running our Step 2 agentic feature build on branch `feat/vip-priority-webhooks` (PR #1, committed log at `examples/waitlist-app/docs/telemetry/step2-vip-webhooks-run.md`).
 
 ### Setup and constraints
 A fresh, isolated coding subagent (`Waitlist Feature Agent`) was started with zero pre-written implementation code and told to read only:
@@ -286,7 +286,7 @@ Because `AGENTS.md`, the ADR, and the diagrams constrained the design tightly, t
 Even with a tight spec and strong static checks, the run reinforced why human review and deterministic CI remain non-negotiable:
 
 1. **Automated linter and type checks caught 7 small defects on pass 1.** `ruff` flagged one nested `if` (`SIM102`), four line-length violations (`E501`), and an unsorted import block (`I001`). `mypy` flagged one unused `# type: ignore[attr-defined]`. The agent resolved all seven before handing the branch back.
-2. **Human security review caught a real redirect-based SSRF bypass (NFR-5).** The agent's `_default_transport()` used `urllib.request.urlopen()` directly. By default, Python's `urllib` automatically follows HTTP `301`, `302`, `303`, `307`, and `308` redirects! A malicious public HTTPS endpoint could pass `validate_webhook_url()` cleanly and then respond with `302 Found` pointing at `http://169.254.169.254/latest/meta-data/`, bypassing the entire SSRF guard on the second hop.
+2. **Human security review caught a real redirect-based SSRF bypass (NFR-5).** The agent's `_default_transport()` used `urllib.request.urlopen()` directly. By default, Python's `urllib` automatically follows HTTP `301`, `302`, `303`, `307`, and `308` redirects! A malicious public HTTPS endpoint could pass `validate_webhook_url()` and then respond with `302 Found` pointing at `http://169.254.169.254/latest/meta-data/`, bypassing the entire SSRF guard on the second hop.
 
    The fix was small and decisive — disabling automatic redirects with a custom `HTTPRedirectHandler` and adding a dedicated unit test (`test_no_redirect_handler_blocks_ssrf_redirects`) so `3xx` responses return directly to `send()` and get logged as non-2xx warnings:
 
@@ -302,7 +302,7 @@ Even with a tight spec and strong static checks, the run reinforced why human re
 
 3. **Human verification caught an arithmetic slip in the agent's summary.** The subagent's prose report claimed it added *"52 new test cases"*, whereas `pytest` actually grew from **43** tests on `main` to **89** tests (**+46**, likely confusing parametrised cases or edited lines with collected items). Treat agent-authored PR descriptions as *claims to verify against tool output*, never as ground truth.
 
-That three-item balance sheet is the real story of Part II: good artefacts did not eliminate engineering judgment — they moved the agent past boilerplate and basic wiring in three and a half minutes so human attention could focus sharply on a real second-hop SSRF vulnerability instead of arguing about where to put a file.
+That three-item balance sheet is the real story of Part II: good artefacts did not eliminate engineering judgment — they moved the agent past boilerplate and basic wiring in three and a half minutes so human attention could focus noticeably on a real second-hop SSRF vulnerability instead of arguing about where to put a file.
 
 ---
 
@@ -315,7 +315,7 @@ Outdated context is actually worse than missing context. If an agent reads a dia
 Three mechanisms keep `examples/waitlist-app/` honest without slowing teams down:
 
 ### 1. Executable drift checks (`scripts/check_drift.py`)
-A 120-line stdlib Python script runs inside GitHub Actions on every push and pull request. Its core parses your live Python source via `ast` — no imports, no database, sub-second execution — and asserts that every `EventStatus` and `RegistrationStatus` member appears in `waitlist-state.mmd` and every public method of `EventRepository` and `PromotionStrategy` appears in `domain-class.mmd`:
+A 120-line stdlib Python script runs inside GitHub Actions on every push and pull request. Its core parses your live Python source via `ast` — no imports, no database, sub-second execution, and asserts that every `EventStatus` and `RegistrationStatus` member appears in `waitlist-state.mmd` and every public method of `EventRepository` and `PromotionStrategy` appears in `domain-class.mmd`:
 
 ```python
 {{#include ../../scripts/check_drift.py:check_drift_core}}
@@ -334,7 +334,7 @@ Pair automated checks with a three-line review habit for every PR:
 Not every markdown file deserves eternal maintenance. Keep a crisp boundary:
 
 - **Living documents** (`AGENTS.md`, `docs/diagrams/*.mmd`, `docs/specs/<active>.md`) describe the system *as it is today* and must pass `check_drift.py`.
-- **Immutable records** (`docs/adr/NNNN-*.md`, `docs/telemetry/*.md`) capture *point-in-time decisions and runs*. Never silently rewrite an old ADR to match a new architecture; supersede it with a new ADR so future humans and agents can read *why* the design evolved.
+- **Immutable records** (`docs/adr/NNNN-*.md`, `docs/telemetry/*.md`) capture *point-in-time decisions and runs*. Never quietly rewrite an old ADR to match a new architecture; supersede it with a new ADR so future humans and agents can read *why* the design evolved.
 
 ### Three common failure modes of context maintenance
 
@@ -358,8 +358,8 @@ Even teams that adopt `AGENTS.md` and CI drift checks can stumble into subtle ma
 Spend 15–20 minutes applying Part II to one service you actively maintain:
 
 1. **Draft a 60-line `AGENTS.md` from what you already know.** Include only four sections: Scope & Boundaries (actors, datastores, out-of-scope items), 5–8 Non-Negotiable Invariants (concrete rules, not "write clean code"), a short Repo Map pointing to existing specs/diagrams, and the exact copy-pasteable lint, type-check, and test commands.
-2. **Convert one hot-path diagram into Mermaid in `docs/diagrams/`.** Pick the flow that causes the most PR review comments — typically a state lifecycle or a multi-service sequence — and express it as plain-text `.mmd`. Ask a colleague (or an agent) to trace one edge case purely from the diagram and fix whatever ambiguity trips them up.
-3. **Write one 10-line AST drift check.** Take the script excerpt in §9.7 and adapt it to assert that your most important enum or public `Protocol` / interface matches its diagram or OpenAPI doc. Hook it into CI so drift breaks the build immediately instead of silently misleading future agents.
+2. **Convert one hot-path diagram into Mermaid in `docs/diagrams/`.** Pick the flow that causes the most PR review comments (typically a state lifecycle or a multi-service sequence) and express it as plain-text `.mmd`. Ask a colleague (or an agent) to trace one edge case purely from the diagram and fix whatever ambiguity trips them up.
+3. **Write one 10-line AST drift check.** Take the script excerpt in §9.7 and adapt it to assert that your most important enum or public `Protocol` / interface matches its diagram or OpenAPI doc. Hook it into CI so drift breaks the build immediately instead of quietly misleading future agents.
 4. **Run a controlled "empty prompt vs. artefact prompt" comparison.** On a small, non-critical feature branch, describe the task in two sentences to your coding agent and note which assumptions it gets wrong. Discard the branch, put those missing decisions into a short spec with explicit NFRs, re-run the agent, and review the difference in diff size and review comments.
 
 In Part III, we step back from individual repository artefacts to the wider operating model around them: how vibe coding diverges from disciplined agentic engineering (Chapter 10), how harnesses and factory loops keep autonomous agents safe and honest (Chapter 11), how the five core SDLC loops change day to day (Chapter 12), and how the economics and metrics work when rolling this out to a real team (Chapter 13).
