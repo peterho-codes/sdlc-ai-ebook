@@ -4,10 +4,22 @@
 
 ![From Blueprints to Agents cover](assets/cover.png)
 
-- **Author / Edition:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` *(First Edition — `v1.1.1`)*
+- **Author / Edition:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` *(First Edition — `v1.1.2`)*
 - **Read Online (HTML):** https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Companion Repository:** https://github.com/peterho-codes/sdlc-ai-ebook *(see `examples/waitlist-app/`)*
 - **Run Companion App Locally:** `uv run --directory examples/waitlist-app uvicorn waitlist_app.api.app:app --reload` *(opens `http://127.0.0.1:8000/docs`)*
+
+---
+
+## Author's Note: Why I Came Back to Software Engineering
+
+Before transitioning into my current role as a data scientist, I spent eighteen years in higher education teaching **Software Engineering**, **Database Design**, and **Systems Analysis and Design**. In those classrooms, students learned to wrestle with a blank whiteboard before opening an editor: tracing boundaries on a **Data Flow Diagram (DFD)**, mapping lifecycles and interactions in **UML**, and debating why a **Design Pattern** existed before writing the class that used it.
+
+What pulled me back to revisit software engineering today is a quiet worry. A student starting out right now can prompt a coding agent with three sentences and watch a working prototype appear in seconds. It is entirely possible for that student — or a junior developer joining their first team — to graduate having **never drawn a DFD or a UML diagram**, and having **never heard of Software Design Patterns**.
+
+Those artefacts were never pointless classroom paperwork. They were habits for thinking clearly about system boundaries, data flow, illegal states, security seams, and the cost of changing your mind six months later. Ironically, in an era of coding agents, they matter *more* than ever — just not as static diagrams buried inside graded Word reports. Written in plain text and kept beside the code, they become the exact context, constraints, and verification harness that keep coding agents from generating fast, fragile chaos.
+
+Whether you are a **student** who never got the chance to draw them, a **working engineer** dusting off the fundamentals, or a **fellow lecturer** rethinking how to teach software engineering today, I hope this book bridges the discipline you need with the tools that are already here.
 
 ---
 

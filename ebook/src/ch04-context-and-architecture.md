@@ -80,6 +80,8 @@ Start at the widest zoom: draw a hard box around your entire system and map what
 
 Label every arrow with a verb and, across trust boundaries, the governing auth header or protocol. Leave out-of-scope features (such as v1 payments or SSO) off the canvas to curb scope creep early.
 
+If you have ever studied Systems Analysis and Design, you will recognise this view immediately: a system context diagram is the direct modern descendant of the classic **Level-0 Data Flow Diagram (DFD)** — the same boundary discipline, now written in plain text beside the code.
+
 ![System Context Diagram](assets/diagrams/context.svg)
 
 In ten seconds, that diagram settles four boundaries: two distinct `X-API-Key` roles, optional `Idempotency-Key` retries, managed storage abstracting local SQLite vs. production Postgres, and outbound notifications leaving through a pluggable external channel.

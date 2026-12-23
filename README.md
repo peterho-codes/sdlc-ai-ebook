@@ -14,6 +14,12 @@ A concise, practitioner-first ebook (~67,000 words) for working developers, anal
 
 ---
 
+## Why This Book Exists
+
+Before moving into industry as a data scientist, I spent **18 years teaching Software Engineering, Database Design, and Systems Analysis and Design** in higher education. I came back to write this adaptation because today's students can prompt a working prototype in seconds — and may graduate having never drawn a **Data Flow Diagram (DFD)** or a **UML diagram**, or heard of **Software Design Patterns**. Those artefacts were never pointless academic paperwork; they were habits of thinking clearly about boundaries, state, and change. With coding agents, they matter *more* than ever — not as static images in Word reports, but as version-controlled context, constraints, and tests beside the code.
+
+---
+
 ## Book Structure
 
 Every artefact built in Part I is reused in Part III — context diagrams, ADRs, UML `.mmd` files, Python `Protocol` seams, tests, and CI workflows become the agent's context, constraints, and verification harness.
