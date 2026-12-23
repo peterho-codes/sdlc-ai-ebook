@@ -52,6 +52,18 @@ On Windows, run `scripts/setup_local_tools.ps1` once to install the portable too
 
 ---
 
+## For University Instructors (Accreditation-Ready Course Pack)
+
+Ready-to-adopt course specifications, Student Learning Time (SLT) tables, assessment briefs, rubrics, and a 15-question unassisted viva bank live in [`docs/instructor-pack/`](docs/instructor-pack/README.md):
+
+- **Master guide & lab setup:** [`docs/instructor-pack/README.md`](docs/instructor-pack/README.md)
+- **Malaysia — MQA COPPA 2.0 Table 4** (`4` credits, `160.0` SLT hrs): [`mqa-table4-course-information.md`](docs/instructor-pack/mqa-table4-course-information.md)
+- **UK — FHEQ Level 6 / QAA / BCS** (`15` CATS / `7.5` ECTS, `150.0` hrs): [`uk-module-specification.md`](docs/instructor-pack/uk-module-specification.md)
+- **US / International — ABET CAC & EAC** (Appendix A syllabus + Criterion 4 CQI): [`abet-course-syllabus.md`](docs/instructor-pack/abet-course-syllabus.md)
+- **Assessment briefs, rubric, AI policy & viva bank:** [`assessment-briefs-and-viva-bank.md`](docs/instructor-pack/assessment-briefs-and-viva-bank.md)
+
+---
+
 ## Licences & Attribution
 
 - **Prose, figures, Mermaid diagrams, cover art, and adapted templates:** **CC BY-SA 4.0** (DRM-free; see [`LICENSE-PROSE.md`](LICENSE-PROSE.md) and [`NOTICE.md`](NOTICE.md)). Adapted from *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`, `1.0b16`, commit `a16935d`). Thomas Hastings and the original contributors have not reviewed or endorsed this adaptation.
