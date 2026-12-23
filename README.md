@@ -10,8 +10,7 @@ A concise, practitioner-first ebook (~67,000 words) for working developers, anal
 
 - **Read online (free HTML):** https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Latest DRM-free release (EPUB, PDF & cover):** [GitHub Releases](https://github.com/peterho-codes/sdlc-ai-ebook/releases/latest)
-- **Live companion API:** https://sdlc-waitlist-app.vercel.app
-- **Companion code (MIT):** [`examples/waitlist-app/`](examples/waitlist-app/) (tagged milestones `ch03`–`ch09`)
+- **Companion code (MIT):** [`examples/waitlist-app/`](examples/waitlist-app/) (runs locally offline; tagged milestones `ch03`–`ch09`)
 
 ---
 
@@ -37,7 +36,12 @@ uv sync --directory examples/waitlist-app --all-groups
 uv run --directory examples/waitlist-app ruff check .
 uv run --directory examples/waitlist-app mypy src tests
 uv run --directory examples/waitlist-app pytest -q
+
+# Launch the FastAPI app locally (interactive Swagger UI at http://127.0.0.1:8000/docs)
+uv run --directory examples/waitlist-app uvicorn waitlist_app.api.app:app --reload
 ```
+
+*(By default the app uses `STORAGE_BACKEND=memory` and console logging — no database server, API account, or cloud hosting required.)*
 
 ---
 
