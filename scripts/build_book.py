@@ -31,7 +31,9 @@ DIAGRAMS_RENDERED = DIAGRAMS_DIR / "rendered"
 SRC_ASSETS = EBOOK_SRC / "assets"
 SRC_DIAGRAMS_ASSETS = SRC_ASSETS / "diagrams"
 SRC_FONTS_ASSETS = SRC_ASSETS / "fonts"
+SRC_IMAGES_ASSETS = SRC_ASSETS / "images"
 FONTS_SRC = EBOOK_DIR / "fonts"
+IMAGES_SRC = EBOOK_DIR / "images"
 THEME_DIR = EBOOK_DIR / "theme"
 EPUB_CSS = THEME_DIR / "epub.css"
 CALLOUTS_LUA = ROOT / "scripts" / "callouts.lua"
@@ -67,6 +69,19 @@ def stage_font_assets() -> list[Path]:
         dest = SRC_FONTS_ASSETS / ttf.name
         shutil.copy2(ttf, dest)
         staged.append(ttf)
+    return staged
+
+
+def stage_image_assets() -> list[Path]:
+    if not IMAGES_SRC.is_dir():
+        return []
+    SRC_IMAGES_ASSETS.mkdir(parents=True, exist_ok=True)
+    staged: list[Path] = []
+    for img in sorted(IMAGES_SRC.iterdir()):
+        if img.is_file() and img.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
+            dest = SRC_IMAGES_ASSETS / img.name
+            shutil.copy2(img, dest)
+            staged.append(dest)
     return staged
 
 
@@ -382,6 +397,9 @@ def main() -> int:
     fonts = stage_font_assets()
     if fonts:
         print(f"Staged {len(fonts)} font file(s) from {FONTS_SRC}")
+    images = stage_image_assets()
+    if images:
+        print(f"Staged {len(images)} image asset(s) from {IMAGES_SRC}")
     chapters = active_chapters()
     if "html" in formats:
         build_html(out_dir)

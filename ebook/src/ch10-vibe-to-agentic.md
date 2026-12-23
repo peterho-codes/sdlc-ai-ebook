@@ -34,6 +34,10 @@ Notice the progression across the third and fourth columns. Moving up a rung doe
 
 That explains why jumping straight from Rung 1 to Rung 4 backfires. Teams install a multi-file agent on Monday, change nothing about their repository — no `AGENTS.md`, no architecture diagrams, no characterisation tests, no strict type-checking, and wonder why the diffs look messier than autocomplete. Higher rungs demand *stronger* **harness engineering** and Part I artefacts. Chapter 11 unpacks Rung 5 in detail; for now, treat the ladder as a diagnostic: match the task to the rung, and confirm your repo context supports it before climbing.
 
+![The Evolution of the Software Engineer, circa 2026](assets/images/evolution-of-software-engineer-2026.jpg)
+
+*The Evolution of the Software Engineer, circa 2026.* Laugh at Stage 4 (*"my entire job is clicking Approve"*) and Stage 5 (*"built from my phone while half-asleep"*), then notice the serious point underneath: velocity jumped orders of magnitude while human understanding shrank just as fast. That widening gap is why the rest of Part III focuses on verification, harnesses, and comprehension debt.
+
 ---
 
 ## 10.2 The Vibe-Coding vs. Agentic-Engineering Spectrum

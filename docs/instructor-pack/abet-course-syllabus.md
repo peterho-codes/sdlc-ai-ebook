@@ -16,7 +16,7 @@
 *[To be completed by department — Course Coordinator]*
 
 ### 4. Textbook, Title, Author, and Year
-- **Required (OER, DRM-free, zero cost):** Ho, P. (`@peterho-codes`). *From Blueprints to Agents — The SDLC You Know, and the One That's Here* (`v1.2.0`, 2026), adapted from `open-swe-book` (`1.0b16`, commit `a16935d`, © 2026 Thomas Hastings). CC BY-SA 4.0. https://github.com/peterho-codes/sdlc-ai-ebook · https://peterho-codes.github.io/sdlc-ai-ebook/
+- **Required (OER, DRM-free, zero cost):** Ho, P. (`@peterho-codes`). *From Blueprints to Agents — The SDLC You Know, and the One That's Here* (`v1.3.0`, 2026), adapted from `open-swe-book` (`1.0b16`, commit `a16935d`, © 2026 Thomas Hastings). CC BY-SA 4.0. https://github.com/peterho-codes/sdlc-ai-ebook · https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Supplemental Materials:**
   - Companion repository: `examples/waitlist-app/` (Python 3.12+, `uv`, FastAPI, `ruff`, `mypy`, `pytest`; MIT Licence; tags `ch03`–`ch09`).
   - Selected primary studies from textbook **Appendix C** (Brooks 1987; Leveson & Turner 1993; Yang et al. 2024; Becker et al. / METR 2025; DORA 2024/2025; Pearce et al. 2022; Perry et al. 2023; OWASP Top 10 for LLM & Agentic Applications).

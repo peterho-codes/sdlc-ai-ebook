@@ -282,7 +282,9 @@ Even without Hypothesis, asking *"what must stay true regardless of call order?"
 
 ## 7.4 Application Security Baseline
 
-Functional testing asks *"does it do what users asked?"* AppSec asks *"does it do **only** that when attacked?"* Keep three terms straight: a **vulnerability** is a weakness you own (an unparameterised query, a missing role check), a **threat** is an actor or event targeting it, and an **exploit** is the concrete technique turning weakness into compromise. That lens protects the **CIA triad** (**Confidentiality**, **Integrity**, and **Availability**) via **defence in depth** (independent layers that fail separately) shifted left into design, static analysis, and automated tests.
+Functional testing asks *"does it do what users asked?"* AppSec asks *"does it do **only** that when attacked?"* In late 2026, AI-augmented cybersecurity threats — automated reconnaissance, continuous endpoint probing, and rapid exploit generation — have collapsed the window between deploying a careless mistake and facing an automated probe from months to minutes. Security can no longer be bolted on as an afterthought after launch; every line of software must be written with security in mind from commit one.
+
+Keep three terms straight: a **vulnerability** is a weakness you own (an unparameterised query, a missing role check), a **threat** is an actor or event targeting it, and an **exploit** is the concrete technique turning weakness into compromise. That lens protects the **CIA triad** (**Confidentiality**, **Integrity**, and **Availability**) via **defence in depth** (independent layers that fail separately) shifted left into design, static analysis, and automated tests.
 
 ### OWASP Top 10:2025 Awareness
 

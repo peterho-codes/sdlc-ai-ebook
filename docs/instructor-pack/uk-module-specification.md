@@ -16,7 +16,7 @@
 | **Delivery Period** | 12 teaching weeks + Assessment Period (Single Semester) |
 | **Prerequisites** | Level 5 Software Development / OOP (Python or equivalent typed OO language), Data Structures, Git fundamentals, and basic HTTP/web concepts |
 | **Module Leader** | *[To be completed by academic department]* |
-| **Core Text (OER)** | *From Blueprints to Agents — The SDLC You Know, and the One That's Here* (`v1.2.0`, Peter Ho `@peterho-codes`, DRM-free CC BY-SA 4.0 · https://peterho-codes.github.io/sdlc-ai-ebook/) |
+| **Core Text (OER)** | *From Blueprints to Agents — The SDLC You Know, and the One That's Here* (`v1.3.0`, Peter Ho `@peterho-codes`, DRM-free CC BY-SA 4.0 · https://peterho-codes.github.io/sdlc-ai-ebook/) |
 | **Companion Repository** | `examples/waitlist-app/` (MIT Licence; milestone tags `ch03`–`ch09`) |
 
 > **Scaling to 20 UK CATS (200 Hours / 10 ECTS):** Add **24h** scheduled seminar/surgery support (Weeks 1–12, `+2h/wk` tutorial clinic) and **26h** independent empirical critique & extended capstone testing/deployment work (keeping the identical 70% / 30% assessment split).

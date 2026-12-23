@@ -8,7 +8,7 @@ You already know basic Git commands. Reliable teams treat version control, autom
 
 ## 8.1 Branch, Commit and Pull-Request Discipline
 
-Version control underpins every quality gate in software engineering. You cannot review reliably, automate checks on every change, roll back, or measure delivery speed until every edit has a name, an isolated history, and an owner. Because Git stores content-addressed snapshots in a directed acyclic graph, branching and reverting are cheap. Your workflow should exploit that cheapness.
+Version control underpins every quality gate in software engineering. Years ago, Git was introduced mainly as a code repository — a smarter way to save snapshots and stop emailing `final_v2_REALLY_FINAL.zip`. That era is over. Today, Git is the **operational glue** connecting branches, automated tests, AST drift checks, security scans, preview deployments, and CI/CD pipelines. You cannot review reliably, automate checks on every change, roll back, or measure delivery speed until every edit has a name, an isolated history, and an owner. Because Git stores content-addressed snapshots in a directed acyclic graph, branching and reverting are cheap. Your workflow should exploit that cheapness.
 
 ### 8.1.1 Trunk-Based Flow and Short-Lived Branches
 

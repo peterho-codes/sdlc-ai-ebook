@@ -194,14 +194,19 @@ pre > code {
   vertical-align: top;
 }
 
-/* Diagrams pop cleanly in both light & dark themes */
+/* Diagrams & illustrations pop cleanly in both light & dark themes */
 .content main img {
   display: block;
-  width: 100%;
-  max-width: 100%;
+  max-width: min(100%, 680px);
   height: auto;
+  margin: 1.8rem auto;
   border-radius: 6px;
   border: 1px solid rgba(148, 163, 184, 0.35);
   background-color: #FFFFFF;
   padding: 0.8rem;
+}
+
+.content main img[src$=".svg"] {
+  width: 100%;
+  max-width: 100%;
 }

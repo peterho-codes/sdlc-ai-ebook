@@ -80,7 +80,7 @@ Start at the widest zoom: draw a hard box around your entire system and map what
 
 Label every arrow with a verb and, across trust boundaries, the governing auth header or protocol. Leave out-of-scope features (such as v1 payments or SSO) off the canvas to curb scope creep early.
 
-If you have ever studied Systems Analysis and Design, you will recognise this view immediately: a system context diagram is the direct modern descendant of the classic **Level-0 Data Flow Diagram (DFD)** — the same boundary discipline, now written in plain text beside the code.
+If you have ever studied Systems Analysis and Design, you will recognise this view immediately: a system context diagram is the direct modern descendant of the classic **Level-0 Data Flow Diagram (DFD)** — the same boundary discipline, now written in plain text beside the code. When teaching DFDs, I used to call a process with outputs and no inputs the **Big Bang Theory**: *there was nothing, it blew up, and out came the universe.* Great for cosmology, useless for software. Every datum leaving a box must have a real origin or source, and every datum entering must go somewhere intentional.
 
 ![System Context Diagram](assets/diagrams/context.svg)
 

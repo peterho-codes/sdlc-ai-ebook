@@ -136,6 +136,17 @@ In **Orchestrator mode**, you step back from line-by-line steering and act more 
 
 A simple rule keeps teams out of trouble: **default to Conductor when you could not yet grade the solution automatically; graduate to Orchestrator only when the task has clear boundaries, zero shared mutable files, and objective pass/fail checks.**
 
+> **Try this — Food for thought: Agent swarms and SDLC race conditions.**
+> Suppose you unleash a **swarm of five coding agents** simultaneously against `examples/waitlist-app/` during Loop 3 — each working in its own Git worktree and each passing `pytest` green on its branch:
+>
+> - **Agent A** adds a `VIP` cancellation fee rule to `WaitlistService`.
+> - **Agent B** renames `tier` to `priority_tier` inside `domain/models.py` and updates the schema.
+> - **Agent C** adds a SQLite migration altering the `registrations` table.
+> - **Agent D** refactors `factory.py` to support async webhook queues.
+> - **Agent E** updates `docs/diagrams/domain-class.mmd` based on the *old* `main` commit.
+>
+> **Your challenge:** Can a swarm create a **semantic race condition** even when zero Git text conflicts occur? Pick two agents above and trace how both branches stay green in isolation yet break `main` after merging. Then write three coordination invariants — covering (1) **orthogonal seam ownership**, (2) **serialised merge-queue CI**, and (3) **fresh context / drift gates** — that stop your swarm from racing itself.
+
 > **Snapshot (2026-12): Multi-agent IDE and CLI orchestration workflows.** Current coding-agent environments (such as agent-native IDEs, terminal harnesses, and cloud task runners) typically wrap Orchestrator mode around three primitives: (1) lightweight `git worktree add ../wt-feature-a -b feat/a` isolation so parallel runs never trample `.venv`, untracked build outputs, or each other's working trees; (2) per-task permission sandboxes restricting shell commands, network egress, and protected paths (for example, denying edits to `tests/test_characterisation.py`); and (3) structured subagent or PR hand-off queues that surface diff summaries alongside exact CI check logs. Because vendor CLI flags, IDE panel layouts, and worktree automation commands evolve every quarter, keep your team's orchestration scripts thin, repository-local, and driven by the same standard `pytest`/`ruff`/`mypy` entrypoints that humans run.
 
 ### The 80% problem
@@ -291,3 +302,4 @@ Set aside 15–20 minutes on a repository you actively maintain and run one exer
 2. **Audit one recent PR for clone sprawl and seam drift (Loop 2).** Pull up your last AI-assisted feature branch. Run `git diff` and count how many newly added functions duplicate validation, formatting, or error-handling logic that already existed elsewhere in the repo, and check whether any `.mmd` diagram, OpenAPI doc, or ADR drifted out of sync. Turn one finding into either a tiny feature-free refactor PR or a five-line `check_drift.py` rule.
 3. **Run the AI-PR Review Checklist on a live branch (Loops 3–4).** Take one real agent-generated PR and verify three things manually against tool output: (a) confirm the exact test-count delta from `pytest` matches what the PR description claims, (b) confirm zero guarded files or test assertions were weakened, and (c) inspect the *real default configuration* of one outbound HTTP client, DB driver, or parser — asking whether an offline mock hid a redirect, timeout, or escaping bypass.
 4. **Lock one legacy seam with a characterisation test *first* (Loop 5).** Choose a fragile legacy endpoint or helper with weak test coverage. Write one small characterisation test pinning its exact current input/output shape (including any ugly quirks you must keep), mark it off-limits in your prompt, and *only then* ask an agent to extract one small helper behind it without changing behaviour.
+5. **Revisit the agent-swarm thought exercise (§12.3).** Sketch your three swarm coordination invariants as a 10-line section inside `AGENTS.md` (or a team PR policy) so parallel agents cannot race on shared state, migrations, or stale diagrams.
