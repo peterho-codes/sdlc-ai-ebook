@@ -1,6 +1,6 @@
 # Instructor Pack — *From Blueprints to Agents*
 
-Accreditation-ready course specifications, Student Learning Time (SLT) tables, assessment briefs, rubrics, and an unassisted viva question bank built around ***From Blueprints to Agents — The SDLC You Know, and the One That's Here*** (`v1.0.3`, CC BY-SA 4.0) and its MIT-licensed companion repository (`examples/waitlist-app/`).
+Accreditation-ready course specifications, Student Learning Time (SLT) tables, assessment briefs, rubrics, and an unassisted viva question bank built around ***From Blueprints to Agents — The SDLC You Know, and the One That's Here*** (`v1.1.0`, CC BY-SA 4.0) by **Peter Ho (`@peterho-codes`)** and its MIT-licensed companion repository (`examples/waitlist-app/`).
 
 ---
 
@@ -33,7 +33,7 @@ Accreditation-ready course specifications, Student Learning Time (SLT) tables, a
 
 ## Adopting the Textbook & Companion Repository
 
-1. **Distribute the OER textbook (`v1.0.3`):** Download the DRM-free EPUB, PDF, and cover from [GitHub Releases](https://github.com/peterho-codes/sdlc-ai-ebook/releases/latest) — or host the semantic HTML build (`mdbook`) on your LMS. Zero student textbook fees apply under **CC BY-SA 4.0**.
+1. **Distribute the OER textbook (`v1.1.0`):** Download the DRM-free EPUB, PDF, and cover from [GitHub Releases](https://github.com/peterho-codes/sdlc-ai-ebook/releases/latest) — or link students straight to the free online HTML edition at https://peterho-codes.github.io/sdlc-ai-ebook/ (or host it on your LMS). Zero student textbook fees apply under **CC BY-SA 4.0**.
 2. **Fork or mirror the companion repository:** Students inspect the progressive Git tags in `examples/waitlist-app/`:
    - `ch03`: Use-case & NFR specification (`docs/specs/`)
    - `ch04`: Context/C4 Mermaid diagrams & ADRs 0001–0002 (`docs/diagrams/`, `docs/adr/`)
@@ -82,5 +82,5 @@ Before each academic year, the course coordinator completes a 30-minute maintena
 
 ## Licences
 
-- **Instructor Pack documents (`docs/instructor-pack/*.md`):** **CC BY-SA 4.0** — universities may freely adopt, adapt, translate, and redistribute these specifications with attribution to *From Blueprints to Agents* (`v1.0.3`, adapted from `open-swe-book`, `© 2026 Thomas Hastings`).
+- **Instructor Pack documents (`docs/instructor-pack/*.md`):** **CC BY-SA 4.0** — universities may freely adopt, adapt, translate, and redistribute these specifications with attribution to *From Blueprints to Agents* (`v1.1.0`, Peter Ho `@peterho-codes`, adapted from `open-swe-book`, `© 2026 Thomas Hastings`).
 - **Companion code (`examples/waitlist-app/`):** **MIT Licence**.

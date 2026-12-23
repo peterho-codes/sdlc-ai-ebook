@@ -4,7 +4,8 @@
 
 ![From Blueprints to Agents cover](assets/cover.png)
 
-- **Author / Edition:** Adapted from `open-swe-book` *(First Edition — `v1.0.3`)*
+- **Author / Edition:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` *(First Edition — `v1.1.0`)*
+- **Read Online (HTML):** https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Companion Repository:** https://github.com/peterho-codes/sdlc-ai-ebook *(see `examples/waitlist-app/`)*
 - **Live Companion Demo:** https://sdlc-waitlist-app.vercel.app
 

@@ -118,7 +118,7 @@
 
 ### Main Reference (Open Educational Resource — Zero Student Cost)
 
-- *From Blueprints to Agents — The SDLC You Know, and the One That's Here* (`v1.0.3`). (2026). CC BY-SA 4.0 adaptation of *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`, `1.0b16`, commit `a16935d`; © 2026 Thomas Hastings). https://github.com/peterho-codes/sdlc-ai-ebook
+- Ho, P. (`@peterho-codes`). (2026). *From Blueprints to Agents — The SDLC You Know, and the One That's Here* (`v1.1.0`). CC BY-SA 4.0 adaptation of *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`, `1.0b16`, commit `a16935d`; © 2026 Thomas Hastings). https://github.com/peterho-codes/sdlc-ai-ebook · https://peterho-codes.github.io/sdlc-ai-ebook/
 
 ### Additional References (Primary Empirical Studies & Standards)
 

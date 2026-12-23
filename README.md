@@ -2,10 +2,13 @@
 
 *The SDLC You Know, and the One That's Here*
 
+**By Peter Ho (`@peterho-codes`) — adapted from `open-swe-book`**
+
 ![From Blueprints to Agents cover](ebook/cover.png)
 
 A concise, practitioner-first ebook (~67,000 words) for working developers, analysts, and tech leads who want the core software development lifecycle artefacts without academic padding — and a clear, empirically grounded path into agentic software engineering.
 
+- **Read online (free HTML):** https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Latest DRM-free release (EPUB, PDF & cover):** [GitHub Releases](https://github.com/peterho-codes/sdlc-ai-ebook/releases/latest)
 - **Live companion API:** https://sdlc-waitlist-app.vercel.app
 - **Companion code (MIT):** [`examples/waitlist-app/`](examples/waitlist-app/) (tagged milestones `ch03`–`ch09`)
