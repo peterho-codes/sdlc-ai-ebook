@@ -6,8 +6,9 @@ Parts of *From Blueprints to Agents — The SDLC You Know, and the One That's He
 
 - **Title:** *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`)
 - **Author:** Thomas Hastings and contributors
+- **Original Copyright:** © 2026 Thomas Hastings
 - **Edition / Commit:** `1.0b16`, commit `a16935d`
-- **Source:** https://www.swebook.org
+- **Source:** https://www.swebook.org · https://github.com/tghastings/open-swe-book
 - **Original Licence:** CC BY-SA 4.0 (prose and figures) / MIT (code)
 
 This work is an independent adaptation. Thomas Hastings and the original contributors have **not** endorsed, reviewed, or sponsored this ebook or its companion repository.

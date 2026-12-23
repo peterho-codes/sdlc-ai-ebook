@@ -4,7 +4,7 @@
 
 ![From Blueprints to Agents cover](assets/cover.png)
 
-- **Author / Edition:** Adapted from `open-swe-book` *(First Edition — `v1.0.2`)*
+- **Author / Edition:** Adapted from `open-swe-book` *(First Edition — `v1.0.3`)*
 - **Companion Repository:** https://github.com/peterho-codes/sdlc-ai-ebook *(see `examples/waitlist-app/`)*
 - **Live Companion Demo:** https://sdlc-waitlist-app.vercel.app
 
@@ -29,8 +29,9 @@ This book condenses, edits, reorganises, and adapts material from:
 
 - **Base work:** *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`)
 - **Authors:** Thomas Hastings and contributors
+- **Original copyright:** © 2026 Thomas Hastings
 - **Edition / pinned commit:** `1.0b16`, commit `a16935d` (`a16935d947e060fd1794c579c6ee6003454e7470`)
-- **Source:** https://www.swebook.org
+- **Source:** https://www.swebook.org · https://github.com/tghastings/open-swe-book
 - **Original licences:** CC BY-SA 4.0 (prose and figures) / MIT Licence (code)
 
 **Changes made:** The base textbook (roughly 150,000 words) was condensed to ~66,000 words in unified UK English practitioner prose, non-Python code tabs and university course plans were removed, Part I chapters were re-anchored around a single Python/FastAPI running example, Chapters 4–6 gained Mermaid C4/UML, ADRs, and Python `Protocol` design patterns, Chapter 7 gained a condensed AppSec baseline and contract-testing focus, Chapter 8 replaced generic deployment prose with GitHub Actions → Vercel, Chapter 9 and Appendices A–B were written as a new bridge and practitioner toolkit, and Part III (Chapters 10–13) synthesises agentic engineering concepts alongside primary empirical research. A full chapter-level provenance table lives in `NOTICE.md` at the repository root.
