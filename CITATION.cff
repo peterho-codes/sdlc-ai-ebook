@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+type: software
+message: "If you cite or adapt this open textbook or its companion FastAPI repository, please use the metadata below."
+title: "From Blueprints to Agents — The SDLC You Know, and the One That's Here"
+version: "1.3.0"
+date-released: "2026-12-23"
+authors:
+  - family-names: Ho
+    given-names: Peter
+    alias: peterho-codes
+repository-code: "https://github.com/peterho-codes/sdlc-ai-ebook"
+url: "https://peterho-codes.github.io/sdlc-ai-ebook/"
+license: "CC-BY-SA-4.0"
+keywords:
+  - software engineering
+  - SDLC
+  - agentic coding
+  - DFD
+  - C4 model
+  - ADR
+  - UML
+  - Mermaid
+  - design patterns
+  - FastAPI
+  - Python
+  - open educational resources
+preferred-citation:
+  type: book
+  title: "From Blueprints to Agents — The SDLC You Know, and the One That's Here"
+  authors:
+    - family-names: Ho
+      given-names: Peter
+      alias: peterho-codes
+  year: 2026
+  url: "https://peterho-codes.github.io/sdlc-ai-ebook/"
+  notes: "First Edition (v1.3.0), adapted from open-swe-book 1.0b16 commit a16935d (© 2026 Thomas Hastings, CC BY-SA 4.0 / MIT)."

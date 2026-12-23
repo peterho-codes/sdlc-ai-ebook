@@ -10,6 +10,7 @@ A concise, practitioner-first ebook (~67,000 words) for working developers, anal
 
 - **Read online (free HTML):** https://peterho-codes.github.io/sdlc-ai-ebook/
 - **Latest DRM-free release (EPUB, PDF & cover):** [GitHub Releases](https://github.com/peterho-codes/sdlc-ai-ebook/releases/latest)
+- **For AI agents (`llms.txt` & full Markdown):** https://peterho-codes.github.io/sdlc-ai-ebook/llms.txt · [llms-full.txt](https://peterho-codes.github.io/sdlc-ai-ebook/llms-full.txt)
 - **Companion code (MIT):** [`examples/waitlist-app/`](examples/waitlist-app/) (runs locally offline; tagged milestones `ch03`–`ch09`)
 
 ---

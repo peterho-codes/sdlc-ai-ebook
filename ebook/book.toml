@@ -1,6 +1,7 @@
 [book]
 title = "From Blueprints to Agents — The SDLC You Know, and the One That's Here"
 authors = ["Peter Ho (@peterho-codes) — adapted from open-swe-book"]
+description = "A concise, practitioner-first open textbook bridging classic SDLC artefacts (DFDs, C4, ADRs, UML, Python design patterns, AppSec, CI/CD) to agentic software engineering, with an MIT-licensed FastAPI companion codebase."
 language = "en-GB"
 src = "src"
 

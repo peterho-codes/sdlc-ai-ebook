@@ -11,6 +11,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
+from html import escape as xml_escape
 import os
 import re
 import shutil
@@ -44,7 +46,14 @@ SUMMARY_PATH = EBOOK_SRC / "SUMMARY.md"
 TOOLS_BIN = ROOT / ".tools" / "bin"
 TOOLS_MMDC = ROOT / ".tools" / "mermaid" / "node_modules" / ".bin"
 
+SITE_BASE_URL = "https://peterho-codes.github.io/sdlc-ai-ebook"
+REPO_BASE_URL = "https://github.com/peterho-codes/sdlc-ai-ebook"
+BOOK_VERSION = "1.3.0"
+
 SVG_ASSET_RE = re.compile(r"assets/diagrams/([A-Za-z0-9_.-]+)\.svg")
+SUMMARY_ENTRY_RE = re.compile(r"\[([^\]]+)\]\(([^)]+\.md)\)")
+DIAGRAM_IMG_RE = re.compile(r"!\[([^\]]*)\]\(assets/diagrams/([A-Za-z0-9_.-]+)\.svg\)")
+RELATIVE_ASSET_IMG_RE = re.compile(r"!\[([^\]]*)\]\((assets/[^)]+)\)")
 INLINE_COVER_RE = re.compile(r"!\[[^\]]*\]\(assets/cover\.png\)\s*")
 EMPTY_SOURCES_RE = re.compile(
     r"(?:\n---\s*\n+)?\n#{2,3}\s+Sources\s*\n+(?=(?:\[\^[^\]]+\]:[^\n]*\n*)+\Z)"
@@ -143,6 +152,191 @@ def active_chapters() -> list[Path]:
     content = verify_book.strip_html_comments(SUMMARY_PATH.read_text(encoding="utf-8"))
     rel_links = verify_book.SUMMARY_LINK_RE.findall(content)
     return [EBOOK_SRC / rel for rel in rel_links]
+
+
+def active_summary_entries() -> list[tuple[str, Path]]:
+    content = verify_book.strip_html_comments(SUMMARY_PATH.read_text(encoding="utf-8"))
+    return [(title, EBOOK_SRC / rel) for title, rel in SUMMARY_ENTRY_RE.findall(content)]
+
+
+def render_agent_markdown(md_path: Path) -> str:
+    """Return clean Markdown with inlined code includes, Mermaid source, and absolute asset URLs."""
+    text = expand_includes(md_path)
+
+    def _inline_mermaid(match: re.Match[str]) -> str:
+        alt, name = match.group(1).strip(), match.group(2)
+        mmd_path = DIAGRAMS_DIR / f"{name}.mmd"
+        if mmd_path.is_file():
+            source = mmd_path.read_text(encoding="utf-8").strip()
+            label = alt or name
+            return f"**Diagram: {label}** (`diagrams/{name}.mmd`)\n\n```mermaid\n{source}\n```"
+        return f"![{alt}]({SITE_BASE_URL}/assets/diagrams/{name}.svg)"
+
+    text = DIAGRAM_IMG_RE.sub(_inline_mermaid, text)
+    text = RELATIVE_ASSET_IMG_RE.sub(rf"![\1]({SITE_BASE_URL}/\2)", text)
+    return text.strip() + "\n"
+
+
+def git_lastmod_iso(path: Path) -> str:
+    """Return latest Git commit date (YYYY-MM-DD) for path, falling back to UTC today."""
+    try:
+        res = subprocess.run(
+            ["git", "log", "-1", "--format=%cs", "--", str(path)],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        date_str = res.stdout.strip()
+        if res.returncode == 0 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+            return date_str
+    except OSError:
+        pass
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def build_agent_discovery_files(out_dir: Path) -> None:
+    """Generate llms.txt, llms-full.txt, mirrored .md chapters, robots.txt, and sitemap.xml."""
+    entries = active_summary_entries()
+    rendered_chapters: list[str] = []
+    chapter_links: list[str] = []
+    sitemap_urls: list[tuple[str, str, str]] = [
+        (f"{SITE_BASE_URL}/", git_lastmod_iso(SUMMARY_PATH), "1.0")
+    ]
+
+    for title, chapter_path in entries:
+        md_content = render_agent_markdown(chapter_path)
+        (out_dir / chapter_path.name).write_text(md_content, encoding="utf-8")
+        rendered_chapters.append(md_content.rstrip("\n"))
+
+        md_url = f"{SITE_BASE_URL}/{chapter_path.name}"
+        html_name = f"{chapter_path.stem}.html"
+        html_url = (
+            f"{SITE_BASE_URL}/"
+            if chapter_path.name == "00-front-matter.md"
+            else f"{SITE_BASE_URL}/{html_name}"
+        )
+        chapter_links.append(f"- [{title}]({md_url}) ([HTML]({html_url}))")
+
+        alt_link = f'<link rel="alternate" type="text/markdown" href="{xml_escape(md_url)}" title="Page Markdown Source">'
+        html_targets = [out_dir / html_name]
+        if chapter_path.name == "00-front-matter.md":
+            html_targets.append(out_dir / "index.html")
+            (out_dir / "index.md").write_text(md_content, encoding="utf-8")
+        for target_html in html_targets:
+            if target_html.is_file():
+                page_text = target_html.read_text(encoding="utf-8")
+                if 'title="Page Markdown Source"' not in page_text and "</head>" in page_text:
+                    target_html.write_text(
+                        page_text.replace("</head>", f"        {alt_link}\n    </head>", 1),
+                        encoding="utf-8",
+                    )
+
+        if chapter_path.name != "00-front-matter.md":
+            sitemap_urls.append((html_url, git_lastmod_iso(chapter_path), "0.8"))
+
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sitemap_urls.append((f"{SITE_BASE_URL}/llms.txt", today_utc, "0.7"))
+    sitemap_urls.append((f"{SITE_BASE_URL}/llms-full.txt", today_utc, "0.7"))
+
+    llms_full_header = "\n".join(
+        [
+            "# From Blueprints to Agents — Full Book Markdown",
+            "",
+            "*The SDLC You Know, and the One That's Here*",
+            "",
+            f"- **Author:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` (`1.0b16`, commit `a16935d`, © 2026 Thomas Hastings)",
+            f"- **Version:** `{BOOK_VERSION}`",
+            f"- **Read online (HTML):** {SITE_BASE_URL}/",
+            f"- **Source repository:** {REPO_BASE_URL}",
+            "- **Licences:** CC BY-SA 4.0 (prose, figures, Mermaid diagrams, adapted templates; DRM-free) · MIT Licence (companion code in `examples/waitlist-app/`)",
+        ]
+    )
+    llms_full = llms_full_header + "\n\n---\n\n" + "\n\n---\n\n".join(rendered_chapters) + "\n"
+    (out_dir / "llms-full.txt").write_text(llms_full, encoding="utf-8")
+
+    llms_lines = [
+        "# From Blueprints to Agents",
+        "",
+        "> A concise, practitioner-first open textbook (~67,000 words, UK English, CC BY-SA 4.0) bridging classic SDLC artefacts (DFDs, C4, ADRs, UML, Python design patterns, AppSec, CI/CD) to agentic software engineering, paired with an MIT-licensed FastAPI companion codebase (`examples/waitlist-app/`).",
+        "",
+        f"- **Author:** Peter Ho (`@peterho-codes`) — adapted from `open-swe-book` (`1.0b16`, commit `a16935d`, © 2026 Thomas Hastings)",
+        f"- **Version:** `{BOOK_VERSION}`",
+        f"- **Online HTML:** {SITE_BASE_URL}/",
+        f"- **Full Book (single-fetch Markdown):** [{SITE_BASE_URL}/llms-full.txt]({SITE_BASE_URL}/llms-full.txt)",
+        f"- **Source Repository:** {REPO_BASE_URL}",
+        f"- **Licences:** CC BY-SA 4.0 (prose, figures, diagrams; DRM-free) · MIT Licence (`examples/waitlist-app/`)",
+        "",
+        "## Chapters (Clean Markdown with Inlined Code & Mermaid Source)",
+        "",
+        *chapter_links,
+        "",
+        "## Companion Repository & University Instructor Pack",
+        "",
+        f"- [Repository README]({REPO_BASE_URL}/blob/main/README.md)",
+        f"- [Companion FastAPI App (`examples/waitlist-app/`)]({REPO_BASE_URL}/tree/main/examples/waitlist-app) — runs locally offline; tagged milestones `ch03`–`ch09`",
+        f"- [Companion Agent Rules (`examples/waitlist-app/AGENTS.md`)]({REPO_BASE_URL}/blob/main/examples/waitlist-app/AGENTS.md)",
+        f"- [Instructor Pack Guide]({REPO_BASE_URL}/blob/main/docs/instructor-pack/README.md)",
+        f"- [MQA COPPA 2.0 Table 4 Course Information (Malaysia, 4 cr / 160h)]({REPO_BASE_URL}/blob/main/docs/instructor-pack/mqa-table4-course-information.md)",
+        f"- [UK Module Specification (FHEQ L6 / QAA / BCS, 15 CATS / 150h)]({REPO_BASE_URL}/blob/main/docs/instructor-pack/uk-module-specification.md)",
+        f"- [ABET CAC & EAC Course Syllabus + CQI Plan]({REPO_BASE_URL}/blob/main/docs/instructor-pack/abet-course-syllabus.md)",
+        f"- [Assessment Briefs, Rubric, AI Policy & 15-Question Viva Bank]({REPO_BASE_URL}/blob/main/docs/instructor-pack/assessment-briefs-and-viva-bank.md)",
+        f"- [Latest DRM-Free Release (EPUB, PDF & Cover)]({REPO_BASE_URL}/releases/latest)",
+        "",
+        "## Optional",
+        "",
+        f"- [Sitemap (`sitemap.xml`)]({SITE_BASE_URL}/sitemap.xml)",
+        f"- [Robots Policy (`robots.txt`)]({SITE_BASE_URL}/robots.txt)",
+        f"- [Citation Metadata (`CITATION.cff`)]({REPO_BASE_URL}/blob/main/CITATION.cff)",
+        "",
+    ]
+    (out_dir / "llms.txt").write_text("\n".join(llms_lines), encoding="utf-8")
+
+    robots_lines = [
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "User-agent: OAI-SearchBot",
+        "Allow: /",
+        "",
+        "User-agent: GPTBot",
+        "Allow: /",
+        "",
+        "User-agent: ClaudeBot",
+        "Allow: /",
+        "",
+        "User-agent: PerplexityBot",
+        "Allow: /",
+        "",
+        "User-agent: Google-Extended",
+        "Allow: /",
+        "",
+        f"Sitemap: {SITE_BASE_URL}/sitemap.xml",
+        "",
+    ]
+    (out_dir / "robots.txt").write_text("\n".join(robots_lines), encoding="utf-8")
+
+    sitemap_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc, lastmod, priority in sitemap_urls:
+        sitemap_lines.extend(
+            [
+                "  <url>",
+                f"    <loc>{xml_escape(loc)}</loc>",
+                f"    <lastmod>{xml_escape(lastmod)}</lastmod>",
+                f"    <priority>{xml_escape(priority)}</priority>",
+                "  </url>",
+            ]
+        )
+    sitemap_lines.append("</urlset>")
+    sitemap_lines.append("")
+    (out_dir / "sitemap.xml").write_text("\n".join(sitemap_lines), encoding="utf-8")
+    print(
+        f"Generated agent discovery files: llms.txt, llms-full.txt, robots.txt, "
+        f"sitemap.xml, and {len(entries)} mirrored .md chapter(s)."
+    )
 
 
 def expand_includes(md_path: Path) -> str:
@@ -403,6 +597,7 @@ def main() -> int:
     chapters = active_chapters()
     if "html" in formats:
         build_html(out_dir)
+        build_agent_discovery_files(out_dir)
     if "epub" in formats:
         epub_path = build_epub(chapters, cover_path, fonts, out_dir)
         print(f"Built EPUB: {epub_path} ({epub_path.stat().st_size} bytes)")
