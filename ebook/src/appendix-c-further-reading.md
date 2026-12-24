@@ -1,6 +1,21 @@
 # Appendix C. Further Reading
 
-This curated bibliography merges the Open Resources from *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`, `1.0b16`, commit `a16935d`; [swebook.org](https://www.swebook.org)) with the primary empirical studies and security frameworks cited in Parts II and III. It prioritises primary sources and enduring standards over secondary summaries.
+This curated bibliography pairs a recommended reading shelf for the agentic era with the Open Resources from *Software Engineering: Standing on the Shoulders of Giants* (`open-swe-book`, `1.0b16`, commit `a16935d`; [swebook.org](https://www.swebook.org)) and the primary empirical studies and security frameworks cited in Parts II and III. It prioritises primary sources and enduring standards over secondary summaries.
+
+---
+
+## Recommended Reading: Books & Courses for the Agentic Era
+
+- **[Designing Data-Intensive Applications](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/)** (Martin Kleppmann): Builds the architectural judgement needed to spot concurrency bugs, replication lag, and data-integrity flaws in AI-generated backends.
+- **[Domain-Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html)** (Eric Evans): Teaches you how to define strict bounded contexts and domain rules so coding agents do not leak business logic across module boundaries.
+- **[Just Enough Software Architecture](https://www.georgefairbanks.com/book/)** (George Fairbanks): Shows how to calibrate architectural rigour based on risk, preventing both over-engineering and agent-induced structural bloat.
+- **[Working Effectively with Legacy Code](https://understandlegacycode.com/blog/key-points-of-working-effectively-with-legacy-code/)** (Michael Feathers): Equips you with techniques — such as finding seams to isolate dependencies — to test and safely modify large blocks of unfamiliar, AI-generated code.
+- **[Refactoring](https://martinfowler.com/books/refactoring.html)** (Martin Fowler): Gives you a catalogue of behaviour-preserving transformations to diagnose structural code smells and guide agents through safe, incremental clean-ups.
+- **[Test-Driven Development: By Example](https://www2.cs.uh.edu/~rsingh/documents/software_design/TDD.pdf)** (Kent Beck): Establishes the discipline of writing executable specifications first, serving as the primary verification guardrail before letting an LLM generate implementations.
+- **[Design Patterns: Elements of Reusable Object-Oriented Software](https://www.oreilly.com/library/view/design-patterns-elements/0201633612/)** (Gamma, Helm, Johnson & Vlissides): Provides a precise, shared design vocabulary that lets you prompt and review structural solutions in a few words rather than vague prose.
+- **[Threat Modeling: Designing for Security](https://shostack.org/books/threat-modeling-book-2nd-edition)** (Adam Shostack): Shifts focus from syntax-level bugs to system-level trust boundaries, helping you catch architectural vulnerabilities that LLMs routinely miss.
+- **[Software Engineering at Google](https://research.google/pubs/software-engineering-at-google/)** (Winters, Manshreck & Wright): Covers maintainability, code review, and CI/CD practices over time — skills that become critical when AI accelerates code volume.
+- **[Agentic AI: From First Principles to Production](https://haggair.github.io/agentic-ai-course/)** (Haggai Roitman): Open CC BY-SA 4.0 lecture series (35 decks, 2,108 slides across 6 parts) accompanying *The Hitchhiker's Guide to Agentic AI: From Foundations to Systems*, progressing from transformers and RL methods to MCP, A2A, and production multi-agent systems with linked runnable notebooks.
 
 ---
 
